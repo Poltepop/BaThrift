@@ -48,6 +48,13 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 3000);
     }
 
+    if (toastSuccess) {
+        const initialToast = toastSuccess.getAttribute('data-toast') || '';
+        if (initialToast.trim() !== '') {
+            showToast(initialToast);
+        }
+    }
+
     function openModal() {
         if (modal) {
             modal.classList.remove('is-hidden');
@@ -175,25 +182,46 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // 6. Tombol Jadikan Alamat Utama & Hapus Alamat (UI Feedback)
-    document.querySelectorAll('.btn-set-utama').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            showToast('ALAMAT BERHASIL DIJADIKAN ALAMAT UTAMA!');
-        });
-    });
+    // 6. Konfirmasi Hapus Alamat via Modal Neo-Brutalist (tanpa window.confirm / alert)
+    const deleteOverlay = document.getElementById('delete-confirm-overlay');
+    const deleteAddressIdInput = document.getElementById('delete-address-id');
+    const deleteConfirmLabel = document.getElementById('delete-confirm-label');
+    const btnCancelDelete = document.getElementById('btn-cancel-delete');
+
+    function closeDeleteModal() {
+        if (deleteOverlay) {
+            deleteOverlay.classList.add('is-hidden');
+        }
+    }
 
     document.querySelectorAll('.btn-hapus-alamat').forEach(function (btn) {
         btn.addEventListener('click', function () {
             const card = btn.closest('.alamat-card');
-            if (!card) return;
+            if (!card || !deleteOverlay) return;
+
+            const addressId = card.getAttribute('data-address-id') || '';
             const label = card.getAttribute('data-label') || 'alamat ini';
-            if (window.confirm('Hapus "' + label + '" dari daftar alamat?')) {
-                card.remove();
-                updateCounter();
-                showToast('ALAMAT BERHASIL DIHAPUS.');
+
+            if (deleteAddressIdInput) {
+                deleteAddressIdInput.value = addressId;
             }
+            if (deleteConfirmLabel) {
+                deleteConfirmLabel.textContent = '"' + label + '"';
+            }
+            deleteOverlay.classList.remove('is-hidden');
         });
     });
+
+    if (btnCancelDelete) {
+        btnCancelDelete.addEventListener('click', closeDeleteModal);
+    }
+    if (deleteOverlay) {
+        deleteOverlay.addEventListener('click', function (e) {
+            if (e.target === deleteOverlay) {
+                closeDeleteModal();
+            }
+        });
+    }
 
     // 7. Modal Konfirmasi Logout
     if (btnLogout && logoutOverlay) {

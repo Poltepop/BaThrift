@@ -22,7 +22,9 @@ add('POST', '/update-user', 'UserController', 'update', ['auth']);
 add('POST', '/delete-avatar', 'UserController', 'deleteAvatar', ['auth']);
 add('POST', '/update-toko', 'TokoController', 'update', ['auth']);
 add('GET', '/daftar-alamat', 'AddressController', 'index', ['auth']);
-add('POST', '/add-alamat', 'AddresController', 'addAddress', ['auth']);
+add('POST', '/add-alamat', 'AddressController', 'addAddress', ['auth']);
+add('POST', '/delete-alamat', 'AddressController', 'deleteAddress', ['auth']);
+add('POST', '/set-utama-alamat', 'AddressController', 'setPrimaryAddress', ['auth']);
 
 
 //Penjual 

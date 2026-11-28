@@ -4,20 +4,13 @@ require_once __DIR__ . "/../Model/Store.php";
 require_once __DIR__ . "/../Model/Address.php";
 require_once __DIR__ . "/../Model/User.php";
 require_once __DIR__ . "/../utils/getInitials.php";
+require_once __DIR__ . "/../utils/splitCityProvince.php";
 
 function buildStoreSlug(string $text): string {
     $slug = strtolower(trim($text));
     $slug = preg_replace('/[^a-z0-9_-]+/', '-', $slug) ?? '';
     $slug = preg_replace('/-+/', '-', $slug) ?? '';
     return trim($slug, '-');
-}
-
-function splitCityProvince(string $kotaAsal): array {
-    $parts = explode(',', $kotaAsal, 2);
-    return [
-        'city'     => trim($parts[0] ?? ''),
-        'province' => trim($parts[1] ?? ''),
-    ];
 }
 
 function bukaToko(): void{

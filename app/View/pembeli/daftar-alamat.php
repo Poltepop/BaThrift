@@ -15,85 +15,36 @@ $user = $model['user'] ?? [
 $saldo = $model['saldo'] ?? 1450000;
 $has_store = !empty($model['store'] ?? true);
 
-// DATA: addresses (daftar alamat dummy untuk tampilan awal)
-$addresses = $model['addresses'] ?? [
-    [
-        'id'            => 1,
-        'is_utama'      => true,
-        'badges'        => [
-            ['text' => 'ALAMAT UTAMA', 'icon' => 'stars', 'variant' => 'primary'],
-            ['text' => 'RUMAH', 'icon' => '', 'variant' => 'neutral'],
-            ['text' => 'TERVERIFIKASI KURIR', 'icon' => 'check_circle', 'variant' => 'lime']
-        ],
-        'label'         => 'Rumah Utama (Tebet)',
-        'penerima'      => 'Dimas Ramadhan',
-        'telepon'       => '0812-3456-7890',
-        'wa_aktif'      => true,
-        'alamat'        => 'Jl. Tebet Timur Dalam Raya No. 42B, RT 04 / RW 05, Kel. Tebet Timur, Kec. Tebet, Kota Jakarta Selatan, DKI Jakarta 12820.',
-        'patokan_label' => 'Patokan:',
-        'patokan'       => 'Pagar besi hitam horizontal, persis di seberang Warung Kopi Makmur Tebet. Ada bel hitam di pagar.',
-        'patokan_icon'  => 'signpost',
-        'patokan_tone'  => 'primary',
-        'kota'          => 'JAKARTA SELATAN',
-        'kota_kec'      => 'Kota Jakarta Selatan - Tebet (DKI Jakarta)',
-        'kode_pos'      => '12820',
-        'meta_label'    => 'COVERAGE:',
-        'meta_value'    => 'INSTANT / SAMEDAY',
-        'meta_tone'     => 'tertiary',
-        'geo_coords'    => '-6.2341, 106.8529',
-        'catatan_bawah' => ''
-    ],
-    [
-        'id'            => 2,
-        'is_utama'      => false,
-        'badges'        => [
-            ['text' => 'KANTOR / STUDIO', 'icon' => '', 'variant' => 'neutral'],
-            ['text' => 'ALAMAT KEDUA', 'icon' => '', 'variant' => 'muted']
-        ],
-        'label'         => 'Studio BaThrift & Creative Space',
-        'penerima'      => 'Dimas R. (Studio)',
-        'telepon'       => '0819-8765-4321',
-        'wa_aktif'      => false,
-        'alamat'        => 'Gedung Colony 6 Lt. 3 Unit 302, Jl. Kemang Raya No. 6, Kel. Bangka, Kec. Mampang Prapatan, Kota Jakarta Selatan, DKI Jakarta 12730.',
-        'patokan_label' => 'Patokan:',
-        'patokan'       => 'Masuk lobby barat, naik lift ke lantai 3. Jika kurir tiba di luar jam operasional (10.00 - 19.00), titip security lobby utama.',
-        'patokan_icon'  => 'info',
-        'patokan_tone'  => 'primary',
-        'kota'          => 'JAKARTA SELATAN',
-        'kota_kec'      => 'Kota Jakarta Selatan - Mampang Prapatan (DKI Jakarta)',
-        'kode_pos'      => '12730',
-        'meta_label'    => 'JAM TERIMA:',
-        'meta_value'    => '10:00 - 19:00 WIB',
-        'meta_tone'     => 'default',
-        'geo_coords'    => '-6.2589, 106.8152',
-        'catatan_bawah' => ''
-    ],
-    [
-        'id'            => 3,
-        'is_utama'      => false,
-        'badges'        => [
-            ['text' => 'GUDANG LAPAK SELLER', 'icon' => 'warehouse', 'variant' => 'pink'],
-            ['text' => 'TITIK DROP-OFF / PICK-UP', 'icon' => '', 'variant' => 'primary']
-        ],
-        'label'         => 'Workshop ArchiveJakarta',
-        'penerima'      => 'Dimas (Admin Gudang)',
-        'telepon'       => '0812-9988-7711',
-        'wa_aktif'      => false,
-        'alamat'        => 'Jl. Melawai Raya No. 18A, Lantai 2 (Atas Toko Kaset Vintage), RT 03 / RW 01, Kramat Pela, Kebayoran Baru, Jakarta Selatan, DKI Jakarta 12130.',
-        'patokan_label' => 'Khusus Kurir Ekspedisi:',
-        'patokan'       => 'Tempat penyerahan paket thrift pesanan pembeli (Pick-Up J&T Express / JNE Trucking). Tangga samping sebelah kiri ruko.',
-        'patokan_icon'  => 'local_shipping',
-        'patokan_tone'  => 'secondary',
-        'kota'          => 'JAKARTA SELATAN',
-        'kota_kec'      => 'Kota Jakarta Selatan - Kebayoran Baru (DKI Jakarta)',
-        'kode_pos'      => '12130',
-        'meta_label'    => 'FUNGSI:',
-        'meta_value'    => 'ORIGIN PENGIRIMAN',
-        'meta_tone'     => 'secondary',
-        'geo_coords'    => '-6.2442, 106.7981',
-        'catatan_bawah' => 'Alamat ini terhubung sebagai lokasi asal paket toko Anda'
-    ]
+// DATA: addresses (daftar alamat dari database)
+$addresses = $model['addresses'] ?? [];
+$errors = $model['errors'] ?? [];
+$old = $model['old'] ?? [];
+$success_message = $model['success'] ?? '';
+$open_modal = !empty($errors);
+
+// DATA: daftar kota & provinsi (format: "Kota, Provinsi")
+$kota_list = [
+    'Jakarta Barat, DKI Jakarta',
+    'Jakarta Selatan, DKI Jakarta',
+    'Jakarta Pusat, DKI Jakarta',
+    'Jakarta Timur, DKI Jakarta',
+    'Jakarta Utara, DKI Jakarta',
+    'Bandung, Jawa Barat',
+    'Surabaya, Jawa Timur',
+    'Yogyakarta, DI Yogyakarta',
+    'Semarang, Jawa Tengah',
+    'Denpasar, Bali',
+    'Medan, Sumatera Utara',
 ];
+
+$old_id = $old['address_id'] ?? '';
+$old_label = $old['label_alamat'] ?? '';
+$old_penerima = $old['nama_penerima'] ?? '';
+$old_no_wa = $old['no_wa'] ?? '';
+$old_kota = $old['kota_kecamatan'] ?? '';
+$old_kode_pos = $old['kode_pos'] ?? '';
+$old_alamat = $old['alamat_lengkap'] ?? '';
+$old_is_utama = ($old['is_utama'] ?? '0') === '1';
 
 $total_addresses = count($addresses);
 $initials = function_exists('getInitials')
@@ -133,6 +84,30 @@ $member_year = !empty($user['created_at'])
     <!-- Konten Utama Daftar Alamat -->
     <main class="profil-main">
         <div class="profil-wrapper alamat-wrapper">
+            <!-- Top Breadcrumb & Page Header -->
+            <div class="profil-header-section">
+                <div class="profil-breadcrumbs">
+                    <span class="badge-breadcrumb">
+                        <span class="material-symbols-outlined">location_on</span>
+                        <span>#AKUN-SAYA &#8226; BUKU ALAMAT</span>
+                    </span>
+                    <span class="breadcrumb-trail">/ PENGIRIMAN &amp; LOGISTIK P2P</span>
+                </div>
+
+                <div class="profil-title-row">
+                    <div>
+                        <h1 class="profil-title">DAFTAR ALAMAT PENGIRIMAN</h1>
+                        <p class="profil-subtitle">
+                            Kelola alamat tujuan pengiriman, detail patokan kurir, dan alamat utama untuk transaksi P2P BaThrift.
+                        </p>
+                    </div>
+                    <div class="badge-kyc-status">
+                        <span class="kyc-pulse-dot"></span>
+                        <span class="kyc-text"><?= htmlspecialchars($user['status'] ?? 'ACTIVE', ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                    </div>
+                </div>
+            </div>
+
             <!-- Top Breadcrumb Ticker Bar -->
             <div class="alamat-ticker-bar">
                 <div class="alamat-ticker-left">
@@ -153,114 +128,16 @@ $member_year = !empty($user['created_at'])
             <!-- Main Layout: Sidebar Kiri + Konten Kanan -->
             <div class="profil-content-grid">
                 <!-- LEFT SIDEBAR -->
-                <aside class="profil-sidebar">
-                    <!-- Profile Mini Passport Card -->
-                    <!-- DATA: user -->
-                    <div class="passport-card">
-                        <div class="passport-verified-ribbon">VERIFIED</div>
-                        <div class="passport-user-row">
-                            <div class="passport-avatar-box">
-                                <div class="passport-avatar-initials">
-                                    <span><?= htmlspecialchars($initials, ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
-                                </div>
-                                <span class="passport-pro-tag">PRO</span>
-                            </div>
-                            <div class="passport-user-info">
-                                <h2 class="passport-user-name"><?= htmlspecialchars($user['name'] ?? 'Dimas Ramadhan', ENT_QUOTES | ENT_XML1, 'UTF-8') ?></h2>
-                                <p class="passport-user-handle">@<?= htmlspecialchars($user['username'] ?? 'dimas_vintage', ENT_QUOTES | ENT_XML1, 'UTF-8') ?></p>
-                                <span class="passport-since-tag">MEMBER SEJAK <?= htmlspecialchars($member_year, ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
-                            </div>
-                        </div>
-
-                        <!-- Dompet Rekber Box -->
-                        <?php if ($has_store): ?>
-                            <div class="rekber-wallet-box">
-                                <div class="rekber-wallet-header">
-                                    <span>Saldo Dompet Rekber</span>
-                                    <span class="material-symbols-outlined">lock</span>
-                                </div>
-                                <div class="rekber-wallet-balance-row">
-                                    <span class="rekber-balance-amount"><?= htmlspecialchars($saldo_formatted, ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
-                                    <span class="rekber-status-badge">Tersedia</span>
-                                </div>
-                            </div>
-                        <?php endif; ?>
-                    </div>
-
-                    <!-- Navigation Menu -->
-                    <nav class="sidebar-menu-nav" aria-label="Menu Akun">
-                        <!-- Menu 1: Profil Saya -->
-                        <a class="sidebar-menu-item" href="<?= url('/profil') ?>">
-                            <div class="sidebar-menu-left">
-                                <span class="material-symbols-outlined">person</span>
-                                <span>Profil Saya</span>
-                            </div>
-                            <span class="material-symbols-outlined">chevron_right</span>
-                        </a>
-
-                        <!-- Menu 2: Daftar Alamat (Aktif) -->
-                        <a class="sidebar-menu-item menu-active" href="<?= url('/daftar-alamat') ?>">
-                            <div class="sidebar-menu-left">
-                                <span class="material-symbols-outlined">location_on</span>
-                                <span>Daftar Alamat</span>
-                            </div>
-                            <span class="menu-badge-pill menu-badge-dark">AKTIF</span>
-                        </a>
-
-                        <!-- Menu 3: Dashboard Toko -->
-                        <a class="sidebar-menu-item" href="<?= url('/dashboard-toko') ?>">
-                            <div class="sidebar-menu-left">
-                                <span class="material-symbols-outlined">storefront</span>
-                                <span>Dashboard Toko</span>
-                            </div>
-                            <span class="menu-badge-pill menu-badge-pink">SELLER</span>
-                        </a>
-
-                        <!-- Menu 4: Pesanan Saya -->
-                        <a class="sidebar-menu-item" href="<?= url('/pesanan') ?>">
-                            <div class="sidebar-menu-left">
-                                <span class="material-symbols-outlined">receipt_long</span>
-                                <span>Pesanan Saya</span>
-                            </div>
-                            <span class="menu-badge-pill menu-badge-pink">3 OTW</span>
-                        </a>
-
-                        <!-- Menu 5: Wishlist -->
-                        <a class="sidebar-menu-item" href="<?= url('/wishlist') ?>">
-                            <div class="sidebar-menu-left">
-                                <span class="material-symbols-outlined">favorite</span>
-                                <span>Favorit / Wishlist</span>
-                            </div>
-                            <span class="menu-badge-pill">14</span>
-                        </a>
-
-                        <!-- Menu 6: Keamanan -->
-                        <a class="sidebar-menu-item" href="<?= url('/keamanan') ?>">
-                            <div class="sidebar-menu-left">
-                                <span class="material-symbols-outlined">lock_reset</span>
-                                <span>Keamanan &amp; Sandi</span>
-                            </div>
-                            <span class="material-symbols-outlined">chevron_right</span>
-                        </a>
-
-                        <!-- Tombol Keluar Akun -->
-                        <button type="button" class="btn-sidebar-logout" id="btn-sidebar-logout">
-                            <span class="material-symbols-outlined">logout</span>
-                            <span>KELUAR DARI AKUN</span>
-                        </button>
-                    </nav>
-
-                    <!-- Quick Info Box: Tips Ongkir Cepat -->
-                    <div class="sidebar-tips-box">
-                        <div class="sidebar-tips-title">
-                            <span class="material-symbols-outlined">local_shipping</span>
-                            <span>TIPS ONGKIR CEPAT</span>
-                        </div>
-                        <p class="sidebar-tips-desc">
-                            Gunakan patokan detail &amp; pastikan titik maps sesuai agar kurir sameday (GoSend / GrabExpress) bisa langsung sampai tanpa salah gang.
-                        </p>
-                    </div>
-                </aside>
+                <?php
+                $active_sidebar = 'alamat';
+                $sidebar_help = [
+                    'variant' => 'tips',
+                    'icon'    => 'local_shipping',
+                    'title'   => 'TIPS ONGKIR CEPAT',
+                    'desc'    => 'Gunakan patokan detail & pastikan titik maps sesuai agar kurir sameday (GoSend / GrabExpress) bisa langsung sampai tanpa salah gang.',
+                ];
+                require __DIR__ . '/../components/account-sidebar.php';
+                ?>
 
                 <!-- RIGHT MAIN CONTENT: Manajemen Alamat -->
                 <section class="alamat-main-col" aria-label="Daftar Alamat Pengiriman">
@@ -296,7 +173,13 @@ $member_year = !empty($user['created_at'])
                     <!-- ADDRESS LIST -->
                     <!-- LOOP: addresses -->
                     <div class="alamat-list" id="alamat-list">
-                        <?php foreach ($addresses as $addr): ?>
+                        <?php if (empty($addresses)): ?>
+                            <div class="alamat-empty-state" id="alamat-empty-initial">
+                                <span class="material-symbols-outlined">location_off</span>
+                                <p>Belum ada alamat pengiriman tersimpan. Klik "+ TAMBAH ALAMAT BARU" untuk menambahkan alamat.</p>
+                            </div>
+                        <?php else: ?>
+                            <?php foreach ($addresses as $addr): ?>
                             <article class="alamat-card"
                                      data-address-id="<?= htmlspecialchars((string)$addr['id'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
                                      data-search="<?= htmlspecialchars(strtolower($addr['label'] . ' ' . $addr['penerima'] . ' ' . $addr['alamat'] . ' ' . $addr['kota']), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
@@ -348,13 +231,15 @@ $member_year = !empty($user['created_at'])
                                 <div class="alamat-card-body">
                                     <div class="alamat-card-text-col">
                                         <p class="alamat-full-text"><?= htmlspecialchars($addr['alamat'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></p>
-                                        <div class="alamat-patokan-box">
-                                            <span class="material-symbols-outlined patokan-icon-<?= htmlspecialchars($addr['patokan_tone'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"><?= htmlspecialchars($addr['patokan_icon'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
-                                            <div class="alamat-patokan-text">
-                                                <strong><?= htmlspecialchars($addr['patokan_label'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></strong>
-                                                <?= htmlspecialchars($addr['patokan'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                        <?php if (!empty($addr['patokan'])): ?>
+                                            <div class="alamat-patokan-box">
+                                                <span class="material-symbols-outlined patokan-icon-<?= htmlspecialchars($addr['patokan_tone'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"><?= htmlspecialchars($addr['patokan_icon'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                                <div class="alamat-patokan-text">
+                                                    <strong><?= htmlspecialchars($addr['patokan_label'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></strong>
+                                                    <?= htmlspecialchars($addr['patokan'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                                </div>
                                             </div>
-                                        </div>
+                                        <?php endif; ?>
                                     </div>
 
                                     <!-- Location Metadata Mini-Table -->
@@ -373,9 +258,11 @@ $member_year = !empty($user['created_at'])
                                                 <span class="alamat-meta-val meta-tone-<?= htmlspecialchars($addr['meta_tone'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"><?= htmlspecialchars($addr['meta_value'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
                                             </div>
                                         </div>
-                                        <div class="alamat-geo-coords">
-                                            GEO-COORDS: <?= htmlspecialchars($addr['geo_coords'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
-                                        </div>
+                                        <?php if (!empty($addr['geo_coords'])): ?>
+                                            <div class="alamat-geo-coords">
+                                                GEO-COORDS: <?= htmlspecialchars($addr['geo_coords'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                            </div>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
 
@@ -392,10 +279,13 @@ $member_year = !empty($user['created_at'])
                                             <span><?= htmlspecialchars($addr['catatan_bawah'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
                                         </span>
                                     <?php else: ?>
-                                        <button type="button" class="btn-set-utama">
-                                            <span class="material-symbols-outlined">radio_button_unchecked</span>
-                                            <span>Jadikan Alamat Utama</span>
-                                        </button>
+                                        <form action="<?= url('/set-utama-alamat') ?>" method="post">
+                                            <input type="hidden" name="address_id" value="<?= htmlspecialchars((string)$addr['id'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                                            <button type="submit" class="btn-set-utama">
+                                                <span class="material-symbols-outlined">radio_button_unchecked</span>
+                                                <span>Jadikan Alamat Utama</span>
+                                            </button>
+                                        </form>
                                     <?php endif; ?>
 
                                     <div class="alamat-action-btns">
@@ -417,6 +307,7 @@ $member_year = !empty($user['created_at'])
                                 </div>
                             </article>
                         <?php endforeach; ?>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Empty search state -->
@@ -445,7 +336,7 @@ $member_year = !empty($user['created_at'])
         </div>
 
         <!-- NEO-BRUTALIST MODAL: TAMBAH / UBAH ALAMAT PENGIRIMAN -->
-        <div class="alamat-modal-overlay is-hidden" id="modal-tambah-alamat">
+        <div class="alamat-modal-overlay<?= $open_modal ? '' : ' is-hidden' ?>" id="modal-tambah-alamat">
             <div class="alamat-modal-card">
                 <div class="alamat-modal-top-strip"></div>
 
@@ -463,7 +354,7 @@ $member_year = !empty($user['created_at'])
 
                 <!-- Modal Form Body -->
                 <form class="alamat-modal-form" id="form-alamat" action="<?= url('/add-alamat') ?>" method="post">
-                    <input type="hidden" id="alamat-id-input" name="address_id" value="" />
+                    <input type="hidden" id="alamat-id-input" name="address_id" value="<?= htmlspecialchars($old_id, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
 
                     <!-- Field 1: Label Alamat -->
                     <div class="form-group">
@@ -473,7 +364,13 @@ $member_year = !empty($user['created_at'])
                                 <span class="label-hint-inline">(contoh: Rumah, Kantor, Kos, Studio)</span>
                             </label>
                         </div>
-                        <input id="input-label-alamat" class="form-input" name="label_alamat" type="text" required="required" placeholder="Contoh: Rumah Utama / Kost Senayan / Studio Thrift" value="Rumah Utama (Tebet)" />
+                        <input id="input-label-alamat" class="form-input" name="label_alamat" type="text" required="required" placeholder="Contoh: Rumah Utama / Kost Senayan / Studio Thrift" value="<?= htmlspecialchars($old_label, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                        <?php if (!empty($errors['label_alamat'])): ?>
+                            <div class="input-error-box">
+                                <span class="material-symbols-outlined icon-fill">error</span>
+                                <span class="error-text"><?= htmlspecialchars($errors['label_alamat'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <!-- Field 2 & 3: Penerima & WhatsApp Phone -->
@@ -482,7 +379,13 @@ $member_year = !empty($user['created_at'])
                             <div class="form-label-row">
                                 <label class="form-label" for="input-nama-penerima">Nama Penerima <span class="text-required">*</span></label>
                             </div>
-                            <input id="input-nama-penerima" class="form-input" name="nama_penerima" type="text" required="required" placeholder="Nama Lengkap Penerima Paket" value="Dimas Ramadhan" />
+                            <input id="input-nama-penerima" class="form-input" name="nama_penerima" type="text" required="required" placeholder="Nama Lengkap Penerima Paket" value="<?= htmlspecialchars($old_penerima, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                            <?php if (!empty($errors['nama_penerima'])): ?>
+                                <div class="input-error-box">
+                                    <span class="material-symbols-outlined icon-fill">error</span>
+                                    <span class="error-text"><?= htmlspecialchars($errors['nama_penerima'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                </div>
+                            <?php endif; ?>
                         </div>
                         <div class="form-group">
                             <div class="form-label-row">
@@ -490,9 +393,15 @@ $member_year = !empty($user['created_at'])
                             </div>
                             <div class="alamat-phone-group">
                                 <span class="alamat-phone-prefix">+62</span>
-                                <input id="input-no-wa" class="form-input alamat-phone-input" name="no_wa" type="tel" required="required" placeholder="812-3456-7890" value="81234567890" />
+                                <input id="input-no-wa" class="form-input alamat-phone-input" name="no_wa" type="tel" required="required" placeholder="812-3456-7890" value="<?= htmlspecialchars($old_no_wa, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
                             </div>
                             <span class="label-hint">Kurir akan mengirim notifikasi drop via WhatsApp ini.</span>
+                            <?php if (!empty($errors['no_wa'])): ?>
+                                <div class="input-error-box">
+                                    <span class="material-symbols-outlined icon-fill">error</span>
+                                    <span class="error-text"><?= htmlspecialchars($errors['no_wa'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </div>
 
@@ -500,25 +409,37 @@ $member_year = !empty($user['created_at'])
                     <div class="alamat-grid-3">
                         <div class="form-group alamat-col-span-2">
                             <div class="form-label-row">
-                                <label class="form-label" for="input-kota-kec">Kota &amp; Kecamatan <span class="text-required">*</span></label>
+                                <label class="form-label" for="input-kota-kec">Kota &amp; Provinsi <span class="text-required">*</span></label>
                             </div>
                             <div class="form-select-wrapper">
-                                <select id="input-kota-kec" class="form-select" name="kota_kecamatan">
-                                    <option value="Kota Jakarta Selatan - Tebet (DKI Jakarta)" selected="selected">Kota Jakarta Selatan - Tebet (DKI Jakarta)</option>
-                                    <option value="Kota Jakarta Selatan - Kebayoran Baru (DKI Jakarta)">Kota Jakarta Selatan - Kebayoran Baru (DKI Jakarta)</option>
-                                    <option value="Kota Jakarta Selatan - Mampang Prapatan (DKI Jakarta)">Kota Jakarta Selatan - Mampang Prapatan (DKI Jakarta)</option>
-                                    <option value="Kota Jakarta Pusat - Menteng (DKI Jakarta)">Kota Jakarta Pusat - Menteng (DKI Jakarta)</option>
-                                    <option value="Kota Bandung - Coblong (Jawa Barat)">Kota Bandung - Coblong (Jawa Barat)</option>
-                                    <option value="Kota Surabaya - Gubeng (Jawa Timur)">Kota Surabaya - Gubeng (Jawa Timur)</option>
+                                <select id="input-kota-kec" class="form-select" name="kota_kecamatan" required="required">
+                                    <option value="" disabled="disabled"<?php if ($old_kota === ''): ?> selected="selected"<?php endif; ?>>Pilih Kota &amp; Provinsi...</option>
+                                    <?php foreach ($kota_list as $kota): ?>
+                                        <option value="<?= htmlspecialchars($kota, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"<?php if ($old_kota === $kota): ?> selected="selected"<?php endif; ?>>
+                                            <?= htmlspecialchars($kota, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                        </option>
+                                    <?php endforeach; ?>
                                 </select>
                                 <span class="material-symbols-outlined select-arrow">expand_more</span>
                             </div>
+                            <?php if (!empty($errors['kota_kecamatan'])): ?>
+                                <div class="input-error-box">
+                                    <span class="material-symbols-outlined icon-fill">error</span>
+                                    <span class="error-text"><?= htmlspecialchars($errors['kota_kecamatan'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                </div>
+                            <?php endif; ?>
                         </div>
                         <div class="form-group">
                             <div class="form-label-row">
                                 <label class="form-label" for="input-kode-pos">Kode Pos <span class="text-required">*</span></label>
                             </div>
-                            <input id="input-kode-pos" class="form-input alamat-mono-input" name="kode_pos" type="text" required="required" placeholder="12820" value="12820" />
+                            <input id="input-kode-pos" class="form-input alamat-mono-input" name="kode_pos" type="text" required="required" placeholder="12820" value="<?= htmlspecialchars($old_kode_pos, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                            <?php if (!empty($errors['kode_pos'])): ?>
+                                <div class="input-error-box">
+                                    <span class="material-symbols-outlined icon-fill">error</span>
+                                    <span class="error-text"><?= htmlspecialchars($errors['kode_pos'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                </div>
+                            <?php endif; ?>
                         </div>
                     </div>
 
@@ -527,20 +448,26 @@ $member_year = !empty($user['created_at'])
                         <div class="form-label-row">
                             <label class="form-label" for="input-alamat-lengkap">Alamat Lengkap &amp; Nomor Bangunan <span class="text-required">*</span></label>
                         </div>
-                        <textarea id="input-alamat-lengkap" class="form-textarea" name="alamat_lengkap" rows="3" required="required" placeholder="Nama jalan, nomor rumah, RT/RW, blok atau nomor unit kamar kos...">Jl. Tebet Timur Dalam Raya No. 42B, RT 04 / RW 05, Kelurahan Tebet Timur</textarea>
+                        <textarea id="input-alamat-lengkap" class="form-textarea" name="alamat_lengkap" rows="3" required="required" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, blok atau nomor unit kamar kos..."><?= htmlspecialchars($old_alamat, ENT_QUOTES | ENT_XML1, 'UTF-8') ?></textarea>
+                        <?php if (!empty($errors['alamat_lengkap'])): ?>
+                            <div class="input-error-box">
+                                <span class="material-symbols-outlined icon-fill">error</span>
+                                <span class="error-text"><?= htmlspecialchars($errors['alamat_lengkap'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                            </div>
+                        <?php endif; ?>
                     </div>
 
                     <div class="form-group">
                         <div class="form-label-row">
                             <label class="form-label" for="input-patokan">Catatan Driver / Patokan Kurir (Opsional)</label>
                         </div>
-                        <input id="input-patokan" class="form-input" name="patokan" type="text" placeholder="Contoh: Pagar besi hitam, cat tembok abu-abu, seberang warung Madura..." value="Pagar besi hitam persis depan Warung Kopi Makmur" />
+                        <input id="input-patokan" class="form-input" name="patokan" type="text" placeholder="Contoh: Pagar besi hitam, cat tembok abu-abu, seberang warung Madura..." value="" />
                     </div>
 
                     <!-- Checkbox: Jadikan Utama -->
                     <div class="alamat-checkbox-box">
                         <label class="alamat-checkbox-label" for="input-is-utama">
-                            <input id="input-is-utama" class="alamat-checkbox-input" name="is_utama" type="checkbox" checked="checked" value="1" />
+                            <input id="input-is-utama" class="alamat-checkbox-input" name="is_utama" type="checkbox" value="1"<?php if ($old_is_utama): ?> checked="checked"<?php endif; ?> />
                             <span>Jadikan sebagai Alamat Utama pengiriman &amp; penagihan BaThrift</span>
                         </label>
                     </div>
@@ -558,10 +485,31 @@ $member_year = !empty($user['created_at'])
         </div>
 
         <!-- Toast Feedback Banner -->
-        <div class="toast-success-banner" id="toast-success">
+        <div class="toast-success-banner" id="toast-success" data-toast="<?= htmlspecialchars($success_message, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
             <div class="toast-success-box">
                 <span class="material-symbols-outlined">check_circle</span>
                 <span id="toast-message">ALAMAT PENGIRIMAN BERHASIL DISIMPAN!</span>
+            </div>
+        </div>
+
+        <!-- Modal Dialog Konfirmasi Hapus Alamat Neo-Brutalist -->
+        <div class="logout-confirm-overlay is-hidden" id="delete-confirm-overlay">
+            <div class="logout-confirm-card">
+                <div class="logout-confirm-header">
+                    <span class="material-symbols-outlined icon-logout-warning">delete</span>
+                    <span class="logout-confirm-title">KONFIRMASI HAPUS ALAMAT</span>
+                </div>
+                <p class="logout-confirm-message">
+                    Apakah Anda yakin ingin menghapus alamat <strong id="delete-confirm-label">ini</strong>? Tindakan ini tidak dapat dibatalkan.
+                </p>
+                <form class="logout-confirm-actions" id="form-delete-alamat" action="<?= url('/delete-alamat') ?>" method="post">
+                    <input type="hidden" id="delete-address-id" name="address_id" value="" />
+                    <button type="button" class="btn-logout-cancel" id="btn-cancel-delete">BATAL</button>
+                    <button type="submit" class="btn-logout-confirm" id="btn-confirm-delete">
+                        <span class="material-symbols-outlined">delete</span>
+                        <span>YA, HAPUS</span>
+                    </button>
+                </form>
             </div>
         </div>
 
