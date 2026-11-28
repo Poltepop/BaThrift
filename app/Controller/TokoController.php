@@ -1,10 +1,14 @@
 <?php 
 
 require_once __DIR__ . "/../Model/Store.php";
+require_once __DIR__ . "/../Model/Item.php";
 require_once __DIR__ . "/../Model/Address.php";
 require_once __DIR__ . "/../Model/User.php";
+require_once __DIR__ . "/../Model/BalanceTransaction.php";
 require_once __DIR__ . "/../utils/getInitials.php";
+require_once __DIR__ . "/../utils/formatRupiah.php";
 require_once __DIR__ . "/../utils/splitCityProvince.php";
+require_once __DIR__ . "/../utils/imageHelper.php";
 
 function buildStoreSlug(string $text): string {
     $slug = strtolower(trim($text));
@@ -18,7 +22,7 @@ function bukaToko(): void{
     $user = getUserById($userId);
 
     if (getStoreByUserId($userId) !== null) {
-        redirect('/profil');
+        redirect('/dashboard-toko');
         exit();
     }
 
@@ -234,4 +238,255 @@ function update(): void{
         redirect('/profil');
         exit();
     }
+}
+
+function mapOrderStatusBadge(string $status): array {
+    return match ($status) {
+        'awaiting_payment' => ['label' => 'MENUNGGU BAYAR', 'tone' => 'warning', 'filter' => 'need-response'],
+        'processing'       => ['label' => 'PERLU PACKING', 'tone' => 'pink', 'filter' => 'ready-ship'],
+        'shipped'          => ['label' => 'SEDANG DIKIRIM', 'tone' => 'blue', 'filter' => 'shipped'],
+        'delivered'        => ['label' => 'SAMPAI TUJUAN', 'tone' => 'mint', 'filter' => 'completed'],
+        'completed'        => ['label' => 'SELESAI', 'tone' => 'green', 'filter' => 'completed'],
+        'disputed'         => ['label' => 'KOMPLAIN', 'tone' => 'danger', 'filter' => 'need-response'],
+        'cancelled'        => ['label' => 'DIBATALKAN', 'tone' => 'muted', 'filter' => 'all'],
+        default            => ['label' => strtoupper($status), 'tone' => 'muted', 'filter' => 'all'],
+    };
+}
+
+function dashboardToko(): void {
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $user = getUserById($userId);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $balance = getUserBalance($storeId);
+    $itemStats = getStoreDashboardItemStats($storeId);
+    $orderStats = getStoreOrderStats($storeId);
+    $rawOrders = getRecentStoreOrders($storeId, 5);
+
+    $recentOrders = [];
+    foreach ($rawOrders as $order) {
+        $badge = mapOrderStatusBadge((string) ($order['status'] ?? ''));
+        $buyerName = (string) ($order['buyer_name'] ?: $order['recipient_name']);
+        $recentOrders[] = [
+            'id'             => (int) $order['id'],
+            'order_code'     => (string) $order['order_code'],
+            'created_at'     => date('d M Y, H:i', strtotime((string) $order['created_at'])) . ' WIB',
+            'buyer_name'     => $buyerName,
+            'buyer_initials' => getInitials($buyerName),
+            'shipping_addr'  => (string) $order['shipping_address'],
+            'item_name'      => (string) ($order['first_item_name'] ?? 'Item Thrift'),
+            'item_count'     => (int) ($order['item_count'] ?? 1),
+            'item_photo'     => !empty($order['first_item_photo']) ? url('/assets/img/items/' . $order['first_item_photo']) : '',
+            'item_size'      => strtoupper((string) ($order['first_item_size'] ?? '-')),
+            'category_name'  => strtoupper((string) ($order['first_category_name'] ?? 'THRIFT')),
+            'total_price'    => (float) ($order['total_price'] ?? 0),
+            'tracking_no'    => (string) ($order['tracking_number'] ?? ''),
+            'status'         => (string) ($order['status'] ?? ''),
+            'status_label'   => $badge['label'],
+            'status_tone'    => $badge['tone'],
+            'filter_group'   => $badge['filter'],
+        ];
+    }
+
+    Render('penjual/dashboard-toko', [
+        'title'        => 'Dashboard Toko - ' . ($store['name'] ?? 'BaThrift'),
+        'user'         => $user,
+        'store'        => $store,
+        'saldo'        => (float) ($balance['saldo'] ?? 0),
+        'itemStats'    => $itemStats,
+        'orderStats'   => $orderStats,
+        'recentOrders' => $recentOrders,
+    ]);
+}
+
+function tambahProduk(): void {
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $user = getUserById($userId);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $categories = getActiveCategories();
+    $orderStats = getStoreOrderStats($storeId);
+
+    $errors = $_SESSION['errors-tambah-produk'] ?? [];
+    $old = $_SESSION['old-tambah-produk'] ?? [];
+    unset($_SESSION['errors-tambah-produk'], $_SESSION['old-tambah-produk']);
+
+    Render('penjual/tambah-produk', [
+        'title'      => 'Tambah Produk - ' . ($store['name'] ?? 'BaThrift'),
+        'user'       => $user,
+        'store'      => $store,
+        'orderStats' => $orderStats,
+        'categories' => $categories,
+        'errors'     => $errors,
+        'item'       => $old,
+    ]);
+}
+
+function storeProduk(): void {
+    global $conn;
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect('/tambah-produk');
+        exit();
+    }
+
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $namaBarang = trim((string) ($_POST['nama_barang'] ?? ''));
+    $categoryId = (int) ($_POST['category_id'] ?? 0);
+    $size = trim((string) ($_POST['size'] ?? ''));
+    $condition = trim((string) ($_POST['kondisi_barang'] ?? ''));
+    $defectNotes = trim((string) ($_POST['catatan_minus'] ?? ''));
+    $rawPrice = preg_replace('/[^0-9]/', '', (string) ($_POST['harga'] ?? ''));
+    $price = (float) ($rawPrice !== '' ? $rawPrice : 0);
+    $isNego = isset($_POST['is_nego']) ? 1 : 0;
+    $description = trim((string) ($_POST['deskripsi'] ?? ''));
+
+    $allowedSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'all_size', 'other'];
+    $allowedConditions = ['like_new', 'good', 'has_defects'];
+
+    $errors = [];
+
+    if ($msg = validate($namaBarang, required('Nama barang wajib diisi'), max_length(150))) {
+        $errors['nama_barang'] = $msg;
+    }
+
+    if ($categoryId <= 0 || !categoryExists($categoryId)) {
+        $errors['category_id'] = 'Kategori pakaian wajib dipilih dari daftar yang tersedia.';
+    }
+
+    if (!in_array($size, $allowedSizes, true)) {
+        $errors['size'] = 'Ukuran pakaian tidak valid.';
+    }
+
+    if (!in_array($condition, $allowedConditions, true)) {
+        $errors['kondisi_barang'] = 'Tingkat kelayakan kondisi pakaian wajib dipilih.';
+    }
+
+    if ($condition === 'has_defects') {
+        if ($msg = validate($defectNotes, required('Catatan detail minus wajib diisi jika memilih Ada Minus'), max_length(300))) {
+            $errors['catatan_minus'] = $msg;
+        }
+    } else {
+        $defectNotes = '';
+    }
+
+    if ($price <= 0) {
+        $errors['harga'] = 'Harga jual netto harus lebih besar dari Rp 0.';
+    }
+
+    if ($msg = validate($description, required('Deskripsi lengkap wajib diisi'), min_length(60))) {
+        $errors['deskripsi'] = $msg;
+    }
+
+    // Validasi file foto yang diunggah (minimal 1, maksimal 8)
+    $uploadedFiles = [];
+    if (!empty($_FILES['photos']) && is_array($_FILES['photos']['name'])) {
+        $count = count($_FILES['photos']['name']);
+        for ($i = 0; $i < $count; $i++) {
+            $errCode = $_FILES['photos']['error'][$i] ?? UPLOAD_ERR_NO_FILE;
+            if ($errCode === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $uploadedFiles[] = [
+                'name'     => $_FILES['photos']['name'][$i] ?? '',
+                'type'     => $_FILES['photos']['type'][$i] ?? '',
+                'tmp_name' => $_FILES['photos']['tmp_name'][$i] ?? '',
+                'error'    => $errCode,
+                'size'     => $_FILES['photos']['size'][$i] ?? 0,
+            ];
+        }
+    }
+
+    if (count($uploadedFiles) < 1) {
+        $errors['photos'] = 'Minimal unggah 1 foto produk (JPG, PNG, atau WEBP).';
+    } elseif (count($uploadedFiles) > 8) {
+        $errors['photos'] = 'Maksimal 8 foto produk yang dapat diunggah.';
+    }
+
+    $oldInput = [
+        'name'           => $namaBarang,
+        'category_id'    => $categoryId,
+        'size'           => $size,
+        'item_condition' => $condition,
+        'defect_notes'   => $defectNotes,
+        'price'          => $rawPrice,
+        'is_nego'        => $isNego,
+        'description'    => $description,
+    ];
+
+    if (!empty($errors)) {
+        $_SESSION['errors-tambah-produk'] = $errors;
+        $_SESSION['old-tambah-produk'] = $oldInput;
+        redirect('/tambah-produk');
+        exit();
+    }
+
+    // Upload foto ke assets/img/items/
+    $savedPhotos = [];
+    try {
+        foreach ($uploadedFiles as $file) {
+            $savedPhotos[] = uploadItemPhoto($file);
+        }
+    } catch (Throwable $e) {
+        foreach ($savedPhotos as $saved) {
+            deleteItemPhotoFile($saved);
+        }
+        $_SESSION['errors-tambah-produk'] = ['photos' => $e->getMessage()];
+        $_SESSION['old-tambah-produk'] = $oldInput;
+        redirect('/tambah-produk');
+        exit();
+    }
+
+    // Simpan item dan daftar foto dalam transaksi DB
+    mysqli_begin_transaction($conn);
+    try {
+        $itemId = createItem([
+            'store_id'       => $storeId,
+            'category_id'    => $categoryId,
+            'name'           => $namaBarang,
+            'description'    => $description,
+            'price'          => $price,
+            'size'           => $size,
+            'item_condition' => $condition,
+            'defect_notes'   => $defectNotes !== '' ? $defectNotes : null,
+            'main_photo'     => $savedPhotos[0],
+            'status'         => 'available',
+        ]);
+
+        addItemPhotos($itemId, $savedPhotos);
+        mysqli_commit($conn);
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        foreach ($savedPhotos as $saved) {
+            deleteItemPhotoFile($saved);
+        }
+        $_SESSION['errors-tambah-produk'] = ['general' => 'Gagal menyimpan produk ke database. Silakan coba lagi.'];
+        $_SESSION['old-tambah-produk'] = $oldInput;
+        redirect('/tambah-produk');
+        exit();
+    }
+
+    $_SESSION['flash-success'] = 'Produk berhasil dipublikasikan ke etalase toko!';
+    redirect('/dashboard-toko');
+    exit();
 }
