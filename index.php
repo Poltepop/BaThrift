@@ -31,6 +31,8 @@ add('POST', '/set-utama-alamat', 'AddressController', 'setPrimaryAddress', ['aut
 add('GET', '/buka-toko', 'TokoController', 'bukaToko', ['auth']);
 add('POST', '/buka-toko', 'TokoController', 'store', ['auth']);
 add('GET', '/dashboard-toko', 'TokoController', 'dashboardToko', ['auth']);
+add('GET', '/tambah-produk', 'TokoController', 'tambahProduk', ['auth']);
+add('POST', '/tambah-produk', 'TokoController', 'storeProduk', ['auth']);
 add('GET', '/toko/{slug}', 'TokoController', 'profilToko', ['auth']);
 add('GET', '/dashboard', 'dashboardController', 'index', ['auth', 'admin']);
 run();
