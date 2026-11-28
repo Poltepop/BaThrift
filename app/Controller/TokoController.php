@@ -3,7 +3,9 @@
 require_once __DIR__ . "/../Model/Store.php";
 require_once __DIR__ . "/../Model/Address.php";
 require_once __DIR__ . "/../Model/User.php";
+require_once __DIR__ . "/../Model/BalanceTransaction.php";
 require_once __DIR__ . "/../utils/getInitials.php";
+require_once __DIR__ . "/../utils/formatRupiah.php";
 require_once __DIR__ . "/../utils/splitCityProvince.php";
 
 function buildStoreSlug(string $text): string {
@@ -18,7 +20,7 @@ function bukaToko(): void{
     $user = getUserById($userId);
 
     if (getStoreByUserId($userId) !== null) {
-        redirect('/profil');
+        redirect('/dashboard-toko');
         exit();
     }
 
@@ -234,4 +236,69 @@ function update(): void{
         redirect('/profil');
         exit();
     }
+}
+
+function mapOrderStatusBadge(string $status): array {
+    return match ($status) {
+        'awaiting_payment' => ['label' => 'MENUNGGU BAYAR', 'tone' => 'warning', 'filter' => 'need-response'],
+        'processing'       => ['label' => 'PERLU PACKING', 'tone' => 'pink', 'filter' => 'ready-ship'],
+        'shipped'          => ['label' => 'SEDANG DIKIRIM', 'tone' => 'blue', 'filter' => 'shipped'],
+        'delivered'        => ['label' => 'SAMPAI TUJUAN', 'tone' => 'mint', 'filter' => 'completed'],
+        'completed'        => ['label' => 'SELESAI', 'tone' => 'green', 'filter' => 'completed'],
+        'disputed'         => ['label' => 'KOMPLAIN', 'tone' => 'danger', 'filter' => 'need-response'],
+        'cancelled'        => ['label' => 'DIBATALKAN', 'tone' => 'muted', 'filter' => 'all'],
+        default            => ['label' => strtoupper($status), 'tone' => 'muted', 'filter' => 'all'],
+    };
+}
+
+function dashboardToko(): void {
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $user = getUserById($userId);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $balance = getUserBalance($storeId);
+    $itemStats = getStoreDashboardItemStats($storeId);
+    $orderStats = getStoreOrderStats($storeId);
+    $rawOrders = getRecentStoreOrders($storeId, 5);
+
+    $recentOrders = [];
+    foreach ($rawOrders as $order) {
+        $badge = mapOrderStatusBadge((string) ($order['status'] ?? ''));
+        $buyerName = (string) ($order['buyer_name'] ?: $order['recipient_name']);
+        $recentOrders[] = [
+            'id'             => (int) $order['id'],
+            'order_code'     => (string) $order['order_code'],
+            'created_at'     => date('d M Y, H:i', strtotime((string) $order['created_at'])) . ' WIB',
+            'buyer_name'     => $buyerName,
+            'buyer_initials' => getInitials($buyerName),
+            'shipping_addr'  => (string) $order['shipping_address'],
+            'item_name'      => (string) ($order['first_item_name'] ?? 'Item Thrift'),
+            'item_count'     => (int) ($order['item_count'] ?? 1),
+            'item_photo'     => !empty($order['first_item_photo']) ? url('/assets/img/items/' . $order['first_item_photo']) : '',
+            'item_size'      => strtoupper((string) ($order['first_item_size'] ?? '-')),
+            'category_name'  => strtoupper((string) ($order['first_category_name'] ?? 'THRIFT')),
+            'total_price'    => (float) ($order['total_price'] ?? 0),
+            'tracking_no'    => (string) ($order['tracking_number'] ?? ''),
+            'status'         => (string) ($order['status'] ?? ''),
+            'status_label'   => $badge['label'],
+            'status_tone'    => $badge['tone'],
+            'filter_group'   => $badge['filter'],
+        ];
+    }
+
+    Render('penjual/dashboard-toko', [
+        'title'        => 'Dashboard Toko - ' . ($store['name'] ?? 'BaThrift'),
+        'user'         => $user,
+        'store'        => $store,
+        'saldo'        => (float) ($balance['saldo'] ?? 0),
+        'itemStats'    => $itemStats,
+        'orderStats'   => $orderStats,
+        'recentOrders' => $recentOrders,
+    ]);
 }

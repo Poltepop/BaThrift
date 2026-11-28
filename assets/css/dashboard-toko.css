@@ -1,0 +1,1575 @@
+/* ==========================================================================
+   BaThrift - Dashboard Toko (Seller Center) Stylesheet
+   Gaya: Neo-Brutalisme Murni (Native CSS, Tanpa Tailwind)
+   ========================================================================== */
+
+:root {
+    --warna-latar: #fff9ec;
+    --warna-latar-low: #faf3e2;
+    --warna-surface-container: #f4eddd;
+    --warna-surface-high: #eee8d7;
+    --warna-surface-highest: #e9e2d2;
+    --warna-teks: #1e1c12;
+    --warna-teks-redup: #4d4633;
+    --warna-outline: #7e7761;
+    --warna-border: #000000;
+    --warna-kartu: #ffffff;
+    --warna-utama: #ffd93d;
+    --warna-utama-hover: #e8c426;
+    --warna-pink: #ff6b9d;
+    --warna-pink-muda: #ffb1c5;
+    --warna-pink-teks: #6e0034;
+    --warna-biru: #ccdcff;
+    --warna-biru-teks: #005fbb;
+    --warna-mint: #4ecca3;
+    --warna-hijau: #6bcb77;
+    --warna-error: #ba1a1a;
+    --warna-error-bg: #ffdad6;
+
+    --font-judul: 'Space Grotesk', sans-serif;
+    --font-isi: 'DM Sans', sans-serif;
+
+    --border-tebal: 3px solid var(--warna-border);
+    --border-sedang: 2px solid var(--warna-border);
+    --bayangan-sm: 2px 2px 0px var(--warna-border);
+    --bayangan-md: 3px 3px 0px var(--warna-border);
+    --bayangan-lg: 4px 4px 0px var(--warna-border);
+    --bayangan-xl: 5px 5px 0px var(--warna-border);
+    --bayangan-2xl: 6px 6px 0px var(--warna-border);
+}
+
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--warna-latar);
+    color: var(--warna-teks);
+    font-family: var(--font-isi);
+    line-height: 1.5;
+    min-height: 100vh;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.is-hidden {
+    display: none !important;
+}
+
+/* ==========================================================================
+   SELLER SIDEBAR
+   ========================================================================== */
+.seller-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 272px;
+    background-color: var(--warna-latar-low);
+    border-right: var(--border-tebal);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.seller-brand-box {
+    height: 76px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 18px;
+    border-bottom: var(--border-tebal);
+    background-color: var(--warna-utama);
+}
+
+.seller-brand-logo {
+    width: 40px;
+    height: 40px;
+    background-color: var(--warna-border);
+    color: var(--warna-utama);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-judul);
+    font-size: 20px;
+    font-weight: 800;
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+}
+
+.seller-brand-title {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 19px;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1;
+}
+
+.seller-brand-sub {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--warna-teks-redup);
+}
+
+.seller-store-wrap {
+    padding: 16px;
+    border-bottom: var(--border-tebal);
+    background-color: var(--warna-latar);
+}
+
+.seller-store-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-sedang);
+    padding: 10px 12px;
+    box-shadow: var(--bayangan-md);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.seller-store-label {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--warna-outline);
+}
+
+.seller-store-name {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.seller-store-verified {
+    color: #ac2a5d;
+    font-size: 20px;
+}
+
+.seller-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 16px;
+}
+
+.seller-nav-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    font-family: var(--font-judul);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--warna-teks-redup);
+    border: 2px solid transparent;
+    transition: background-color 0.12s ease, transform 0.12s ease;
+}
+
+.seller-nav-item:hover {
+    background-color: var(--warna-surface-high);
+    color: var(--warna-teks);
+}
+
+.seller-nav-item.seller-nav-active {
+    background-color: var(--warna-utama);
+    color: var(--warna-teks);
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-md);
+    transform: translateX(3px);
+}
+
+.seller-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.seller-nav-left .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.seller-nav-badge {
+    background-color: var(--warna-pink);
+    color: var(--warna-pink-teks);
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border: 1px solid var(--warna-border);
+    box-shadow: 1px 1px 0 var(--warna-border);
+}
+
+.seller-sidebar-bottom {
+    padding: 16px;
+    border-top: var(--border-tebal);
+    background-color: var(--warna-surface-container);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.seller-cta-post {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background-color: var(--warna-pink);
+    color: var(--warna-pink-teks);
+    font-family: var(--font-judul);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 10px 14px;
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-md);
+}
+
+.seller-cta-post:hover {
+    background-color: var(--warna-pink-muda);
+}
+
+.seller-back-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: var(--font-judul);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--warna-teks-redup);
+    padding: 6px;
+}
+
+.seller-back-link:hover {
+    text-decoration: underline;
+}
+
+.seller-back-link .material-symbols-outlined {
+    font-size: 16px;
+}
+
+/* ==========================================================================
+   SHELL MAIN + TOPBAR
+   ========================================================================== */
+.seller-shell-main {
+    margin-left: 272px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.seller-topbar {
+    position: fixed;
+    top: 0;
+    left: 272px;
+    right: 0;
+    height: 76px;
+    background-color: var(--warna-latar);
+    border-bottom: var(--border-tebal);
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    gap: 16px;
+}
+
+.seller-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.seller-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.seller-search-icon {
+    position: absolute;
+    left: 10px;
+    font-size: 19px;
+    color: var(--warna-outline);
+}
+
+.seller-search-input {
+    width: 310px;
+    background-color: var(--warna-kartu);
+    border: var(--border-sedang);
+    padding: 8px 12px 8px 36px;
+    font-family: var(--font-isi);
+    font-size: 13px;
+    color: var(--warna-teks);
+    box-shadow: var(--bayangan-sm);
+}
+
+.seller-search-input:focus {
+    outline: none;
+    box-shadow: var(--bayangan-lg);
+}
+
+.seller-status-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.seller-pill-muted,
+.seller-pill-blue {
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 4px 8px;
+    border: 1px solid var(--warna-border);
+}
+
+.seller-pill-muted {
+    background-color: var(--warna-surface-high);
+    color: var(--warna-teks-redup);
+}
+
+.seller-pill-blue {
+    background-color: var(--warna-biru);
+    color: var(--warna-biru-teks);
+}
+
+.seller-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.seller-notif-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    background-color: var(--warna-kartu);
+    border: var(--border-sedang);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--bayangan-sm);
+}
+
+.seller-notif-btn:hover {
+    background-color: var(--warna-surface-high);
+}
+
+.seller-notif-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    background-color: var(--warna-error);
+    color: #ffffff;
+    border: 1px solid var(--warna-border);
+    font-size: 10px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.seller-topbar-divider {
+    width: 2px;
+    height: 30px;
+    background-color: var(--warna-border);
+}
+
+.seller-profile-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.seller-profile-text {
+    text-align: right;
+}
+
+.seller-profile-name {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+.seller-profile-tier {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--warna-outline);
+}
+
+.seller-profile-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background-color: #705d00;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* ==========================================================================
+   MAIN CONTENT AREA
+   ========================================================================== */
+.seller-main-content {
+    padding: 100px 24px 36px 24px;
+    flex: 1;
+}
+
+.seller-container {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.seller-page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.seller-header-tags {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+
+.seller-tag-primary {
+    background-color: var(--warna-utama);
+    border: var(--border-sedang);
+    padding: 2px 8px;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    box-shadow: var(--bayangan-sm);
+}
+
+.seller-tag-store {
+    background-color: var(--warna-surface-highest);
+    color: var(--warna-teks-redup);
+    border: var(--border-sedang);
+    padding: 2px 8px;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.seller-page-title {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+}
+
+.seller-page-desc {
+    margin: 6px 0 0 0;
+    font-size: 15px;
+    color: var(--warna-teks-redup);
+    max-width: 660px;
+}
+
+.seller-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.btn-seller-secondary,
+.btn-seller-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-judul);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 10px 18px;
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.btn-seller-secondary {
+    background-color: var(--warna-kartu);
+}
+
+.btn-seller-primary {
+    background-color: var(--warna-utama);
+}
+
+.btn-seller-secondary:hover,
+.btn-seller-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--bayangan-xl);
+}
+
+.btn-seller-secondary .material-symbols-outlined,
+.btn-seller-primary .material-symbols-outlined {
+    font-size: 18px;
+}
+
+/* ==========================================================================
+   URGENT BANNER
+   ========================================================================== */
+.seller-urgent-banner {
+    background-color: var(--warna-pink);
+    color: var(--warna-pink-teks);
+    border: var(--border-tebal);
+    padding: 16px 20px;
+    box-shadow: var(--bayangan-xl);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.seller-urgent-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.seller-urgent-icon {
+    width: 42px;
+    height: 42px;
+    background-color: var(--warna-border);
+    color: var(--warna-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: var(--border-sedang);
+    box-shadow: 2px 2px 0 #ffffff;
+    flex-shrink: 0;
+}
+
+.seller-urgent-title {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.seller-urgent-desc {
+    margin: 2px 0 0 0;
+    font-size: 13px;
+}
+
+.btn-urgent-action {
+    background-color: var(--warna-kartu);
+    color: var(--warna-teks);
+    font-family: var(--font-judul);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 9px 16px;
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-md);
+}
+
+/* ==========================================================================
+   4 STAT CARDS
+   ========================================================================== */
+.seller-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.stat-card {
+    border: var(--border-tebal);
+    padding: 16px;
+    box-shadow: var(--bayangan-xl);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    transition: transform 0.15s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+}
+
+.stat-card-yellow {
+    background-color: var(--warna-utama);
+}
+
+.stat-card-cream {
+    background-color: var(--warna-latar);
+}
+
+.stat-card-blue {
+    background-color: var(--warna-biru);
+}
+
+.stat-card-pink {
+    background-color: var(--warna-pink-muda);
+}
+
+.stat-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.stat-card-kicker {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--warna-teks-redup);
+}
+
+.stat-card-heading {
+    margin: 2px 0 0 0;
+    font-family: var(--font-judul);
+    font-size: 19px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.stat-card-badge {
+    background-color: var(--warna-kartu);
+    color: var(--warna-teks);
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 3px 7px;
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    white-space: nowrap;
+}
+
+.stat-badge-mint {
+    background-color: var(--warna-mint);
+}
+
+.stat-card-value {
+    font-family: var(--font-judul);
+    font-size: 54px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+}
+
+.stat-card-unit {
+    font-size: 19px;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.stat-card-money {
+    font-family: var(--font-judul);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 8px;
+}
+
+.stat-card-subbox {
+    background-color: rgba(255, 255, 255, 0.85);
+    border: var(--border-sedang);
+    padding: 6px 8px;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.stat-subbox-muted {
+    background-color: var(--warna-surface-high);
+}
+
+.stat-card-wallet {
+    background-color: var(--warna-kartu);
+    border: var(--border-sedang);
+    padding: 6px 8px;
+    margin-bottom: 10px;
+}
+
+.stat-wallet-label {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--warna-outline);
+}
+
+.stat-wallet-amount {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 16px;
+    font-weight: 800;
+    color: #ac2a5d;
+}
+
+.stat-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 2px solid rgba(30, 28, 18, 0.2);
+    font-size: 12px;
+}
+
+.stat-footer-bold,
+.stat-footer-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+}
+
+.stat-footer-link {
+    font-family: var(--font-judul);
+    text-transform: uppercase;
+}
+
+.stat-footer-link:hover {
+    text-decoration: underline;
+}
+
+.stat-footer-bold .material-symbols-outlined,
+.stat-footer-link .material-symbols-outlined {
+    font-size: 16px;
+}
+
+.stat-footer-tag {
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+/* ==========================================================================
+   QUICK INSIGHT & METRICS STRIP (3-CARD ROW)
+   ========================================================================== */
+.seller-insights-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.insight-card {
+    background-color: var(--warna-surface-container);
+    border: var(--border-tebal);
+    padding: 16px;
+    box-shadow: var(--bayangan-lg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.insight-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.insight-icon {
+    width: 48px;
+    height: 48px;
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.insight-icon .material-symbols-outlined {
+    font-size: 24px;
+    color: var(--warna-teks);
+}
+
+.insight-icon-yellow {
+    background-color: var(--warna-utama);
+}
+
+.insight-icon-mint {
+    background-color: var(--warna-mint);
+}
+
+.insight-icon-blue {
+    background-color: var(--warna-biru);
+}
+
+.insight-kicker {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--warna-teks-redup);
+}
+
+.insight-title {
+    margin: 2px 0;
+    font-family: var(--font-judul);
+    font-size: 18px;
+    font-weight: 800;
+    text-transform: uppercase;
+    line-height: 1.15;
+}
+
+.insight-sub {
+    display: block;
+    font-size: 12px;
+    color: var(--warna-teks-redup);
+}
+
+.insight-btn,
+.insight-badge {
+    background-color: var(--warna-kartu);
+    color: var(--warna-teks);
+    font-family: var(--font-judul);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.insight-btn:hover {
+    background-color: var(--warna-surface-high);
+}
+
+/* ==========================================================================
+   RECENT ORDERS TABLE
+   ========================================================================== */
+.seller-orders-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.seller-orders-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 8px;
+    border-bottom: var(--border-tebal);
+}
+
+.seller-orders-title-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.seller-title-bar {
+    width: 14px;
+    height: 30px;
+    background-color: var(--warna-border);
+}
+
+.seller-section-title {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 26px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.seller-live-badge {
+    background-color: var(--warna-utama);
+    border: 1px solid var(--warna-border);
+    box-shadow: 1px 1px 0 var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+}
+
+.seller-filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.filter-pill {
+    background-color: var(--warna-kartu);
+    color: var(--warna-teks);
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    font-family: var(--font-judul);
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 6px 12px;
+}
+
+.filter-pill:hover {
+    background-color: var(--warna-surface-high);
+}
+
+.filter-pill.filter-pill-active {
+    background-color: var(--warna-border);
+    color: #ffffff;
+}
+
+.seller-table-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-2xl);
+    overflow-x: auto;
+}
+
+.seller-orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 880px;
+    text-align: left;
+}
+
+.seller-orders-table thead tr {
+    background-color: var(--warna-surface-high);
+    border-bottom: var(--border-tebal);
+}
+
+.seller-orders-table th {
+    padding: 14px 16px;
+    font-family: var(--font-judul);
+    font-size: 13px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-right: var(--border-sedang);
+}
+
+.seller-orders-table th:last-child {
+    border-right: none;
+}
+
+.seller-orders-table tbody tr {
+    border-bottom: var(--border-sedang);
+}
+
+.seller-orders-table tbody tr:last-child {
+    border-bottom: none;
+}
+
+.seller-orders-table tbody tr:hover {
+    background-color: var(--warna-latar-low);
+}
+
+.seller-orders-table tbody tr.seller-row-highlight {
+    background-color: rgba(255, 217, 61, 0.2);
+}
+
+.seller-orders-table tbody tr.seller-row-highlight:hover {
+    background-color: rgba(255, 217, 61, 0.32);
+}
+
+.seller-orders-table td {
+    padding: 14px 16px;
+    border-right: var(--border-sedang);
+    vertical-align: top;
+}
+
+.seller-orders-table td:last-child {
+    border-right: none;
+    vertical-align: middle;
+}
+
+.col-center {
+    text-align: center;
+}
+
+.order-code-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.order-code-text {
+    font-family: var(--font-judul);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.btn-copy-order {
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--warna-outline);
+    display: inline-flex;
+}
+
+.btn-copy-order:hover {
+    color: var(--warna-teks);
+}
+
+.btn-copy-order .material-symbols-outlined {
+    font-size: 16px;
+}
+
+.order-time-text {
+    display: block;
+    font-size: 12px;
+    color: var(--warna-teks-redup);
+    margin-top: 3px;
+}
+
+.order-courier-tag {
+    display: inline-block;
+    margin-top: 8px;
+    background-color: var(--warna-surface-container);
+    color: var(--warna-teks-redup);
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border: 1px solid var(--warna-border);
+}
+
+.order-buyer-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.order-buyer-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    background-color: var(--warna-utama);
+    border: var(--border-sedang);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-judul);
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.order-buyer-name {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.order-buyer-addr {
+    display: block;
+    font-size: 12px;
+    color: var(--warna-teks-redup);
+}
+
+.order-buyer-badge {
+    display: block;
+    margin-top: 3px;
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--warna-biru-teks);
+}
+
+.order-item-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.order-item-thumb {
+    width: 52px;
+    height: 52px;
+    background-color: var(--warna-surface-container);
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    flex-shrink: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.order-item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.order-item-cat {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+    letter-spacing: 0.05em;
+}
+
+.order-item-name {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.order-item-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.order-size-badge {
+    background-color: var(--warna-surface-high);
+    border: 1px solid var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 1px 5px;
+    text-transform: uppercase;
+}
+
+.order-item-meta {
+    display: inline-block;
+    font-size: 12px;
+    color: var(--warna-teks-redup);
+}
+
+.order-price-text {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.order-escrow-tag {
+    display: inline-block;
+    margin-top: 4px;
+    background-color: var(--warna-biru);
+    color: var(--warna-biru-teks);
+    font-family: var(--font-judul);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border: 1px solid var(--warna-border);
+}
+
+.order-escrow-note {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--warna-outline);
+}
+
+.order-status-pill {
+    display: inline-block;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+}
+
+.status-tone-warning { background-color: var(--warna-utama); }
+.status-tone-pink { background-color: var(--warna-pink); color: var(--warna-pink-teks); }
+.status-tone-blue { background-color: #4d96ff; color: #000000; }
+.status-tone-mint { background-color: var(--warna-mint); }
+.status-tone-green { background-color: var(--warna-hijau); }
+.status-tone-danger { background-color: var(--warna-error-bg); color: var(--warna-error); }
+.status-tone-muted { background-color: var(--warna-surface-high); }
+
+.order-resi-text {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.btn-order-detail {
+    display: inline-block;
+    width: 100%;
+    background-color: var(--warna-kartu);
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-md);
+    font-family: var(--font-judul);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 8px 10px;
+}
+
+.btn-order-detail:hover {
+    background-color: var(--warna-surface-high);
+}
+
+.btn-order-detail-yellow {
+    background-color: var(--warna-utama);
+}
+
+.btn-order-detail-yellow:hover {
+    background-color: var(--warna-utama-hover);
+}
+
+.btn-order-detail-pink {
+    background-color: var(--warna-pink);
+    color: var(--warna-pink-teks);
+}
+
+.btn-order-detail-pink:hover {
+    background-color: var(--warna-pink-muda);
+}
+
+.seller-empty-box {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--warna-teks-redup);
+}
+
+.seller-empty-box .material-symbols-outlined {
+    font-size: 34px;
+}
+
+.seller-empty-box p {
+    margin: 6px 0 0 0;
+    font-weight: 700;
+}
+
+.seller-table-footer {
+    background-color: var(--warna-surface-high);
+    border-top: var(--border-tebal);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.seller-table-summary-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.seller-table-summary {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.seller-table-dot {
+    color: var(--warna-outline);
+}
+
+.seller-table-refresh {
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--warna-teks-redup);
+}
+
+.btn-view-all-orders {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background-color: var(--warna-kartu);
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    font-family: var(--font-judul);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 7px 14px;
+}
+
+.btn-view-all-orders .material-symbols-outlined {
+    font-size: 17px;
+}
+
+/* ==========================================================================
+   BOTTOM INFO GRID & FOOTER
+   ========================================================================== */
+.seller-bottom-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.seller-info-box {
+    border: var(--border-tebal);
+    padding: 18px;
+    box-shadow: var(--bayangan-lg);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.seller-info-cream {
+    background-color: var(--warna-latar-low);
+}
+
+.seller-info-yellow {
+    background-color: var(--warna-utama);
+}
+
+.seller-info-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.seller-info-kicker {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: var(--warna-teks-redup);
+}
+
+.seller-info-title {
+    margin: 2px 0 0 0;
+    font-family: var(--font-judul);
+    font-size: 19px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.seller-info-icon {
+    width: 40px;
+    height: 40px;
+    border: var(--border-sedang);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.seller-icon-yellow {
+    background-color: var(--warna-utama);
+    box-shadow: var(--bayangan-sm);
+}
+
+.seller-icon-dark {
+    background-color: var(--warna-border);
+    color: #ffffff;
+    box-shadow: 2px 2px 0 #ffffff;
+}
+
+.seller-info-desc {
+    margin: 0;
+    font-size: 13px;
+    color: var(--warna-teks-redup);
+}
+
+.seller-info-yellow .seller-info-desc {
+    color: var(--warna-teks);
+}
+
+.seller-info-tags,
+.seller-info-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 2px solid rgba(30, 28, 18, 0.15);
+}
+
+.seller-mini-tag {
+    background-color: var(--warna-surface-container);
+    border: 1px solid var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 3px 8px;
+}
+
+.seller-mini-bold {
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.seller-info-link {
+    font-family: var(--font-judul);
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-decoration: underline;
+}
+
+.seller-footer {
+    background-color: var(--warna-latar-low);
+    border-top: var(--border-tebal);
+    padding: 14px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.seller-footer-left,
+.seller-footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.seller-footer-brand {
+    font-family: var(--font-judul);
+    font-size: 16px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.seller-footer-copy {
+    font-size: 13px;
+    color: var(--warna-teks-redup);
+}
+
+.seller-footer-dot-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-judul);
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.seller-dot {
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--warna-border);
+    display: inline-block;
+}
+
+.seller-dot-green { background-color: var(--warna-hijau); }
+.seller-dot-yellow { background-color: var(--warna-utama); }
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 1200px) {
+    .seller-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .seller-insights-grid {
+        grid-template-columns: 1fr;
+    }
+    .seller-status-pills {
+        display: none;
+    }
+}
+
+@media (max-width: 960px) {
+    .seller-sidebar {
+        position: static;
+        width: 100%;
+        border-right: none;
+        border-bottom: var(--border-tebal);
+    }
+    .seller-shell-main {
+        margin-left: 0;
+    }
+    .seller-topbar {
+        position: static;
+        left: 0;
+        height: auto;
+        padding: 12px 16px;
+        flex-wrap: wrap;
+    }
+    .seller-search-input {
+        width: 100%;
+    }
+    .seller-main-content {
+        padding: 20px 16px;
+    }
+    .seller-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .seller-stats-grid {
+        grid-template-columns: 1fr;
+    }
+    .seller-page-title {
+        font-size: 28px;
+    }
+}
