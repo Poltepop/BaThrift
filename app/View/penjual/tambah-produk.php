@@ -180,6 +180,9 @@ $active_seller_menu = '';
                                 $tagClass = $idx === 0 ? 'photo-tag-yellow' : ($idx === 1 ? 'photo-tag-blue' : 'photo-tag-pink');
                                 ?>
                                 <div class="photo-slot-card">
+                                    <?php if (!empty($photo['id'])): ?>
+                                        <input type="hidden" name="kept_photo_ids[]" value="<?= htmlspecialchars((string) $photo['id'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                                    <?php endif; ?>
                                     <div class="photo-slot-media">
                                         <img src="<?= htmlspecialchars((string) ($photo['url'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
                                              alt="<?= htmlspecialchars((string) ($photo['name'] ?? 'Foto Produk'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
