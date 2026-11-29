@@ -63,76 +63,35 @@ document.addEventListener('DOMContentLoaded', function () {
         return 'Rp ' + Number(num).toLocaleString('id-ID');
     }
 
-    // 1. Submit Form Pencarian Utama
+    // 1. Submit Form Pencarian Utama (GET ke server)
     if (searchForm) {
-        searchForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const query = searchInput ? searchInput.value.trim() : '';
-            if (query === '') {
-                showToast('Masukkan kata kunci pencarian...');
-                return;
+        searchForm.addEventListener('submit', function () {
+            if (searchInput) {
+                searchInput.value = searchInput.value.trim();
             }
-            showToast('Mencari "' + query + '"...');
         });
     }
 
     // 2. Klik Tag Tren Dicari
     trendingTags.forEach(function (tagBtn) {
         tagBtn.addEventListener('click', function () {
-            const tag = this.getAttribute('data-tag') || this.textContent.trim();
+            const rawTag = this.getAttribute('data-tag') || this.textContent.trim();
+            const cleanTag = rawTag.replace(/^#/, '');
             if (searchInput) {
-                searchInput.value = tag;
+                searchInput.value = cleanTag;
             }
-            showToast('Mencari tag: ' + tag);
-        });
-    });
-
-    // 3. Filter Kategori Chips
-    categoryChips.forEach(function (chip) {
-        chip.addEventListener('click', function () {
-            categoryChips.forEach(function (c) {
-                c.classList.remove('chip-active');
-            });
-            this.classList.add('chip-active');
-            const catName = this.textContent.trim();
-            showToast('Kategori: ' + catName.toUpperCase());
-        });
-    });
-
-    // 4. Filter Ukuran (Size Chips)
-    sizeChips.forEach(function (sizeBtn) {
-        sizeBtn.addEventListener('click', function () {
-            sizeChips.forEach(function (s) {
-                s.classList.remove('size-active');
-            });
-            this.classList.add('size-active');
-            const size = this.getAttribute('data-size') || this.textContent.trim();
-            showToast('Ukuran dipilih: ' + size);
-        });
-    });
-
-    // 5. Filter Kondisi (Condition Chips)
-    condChips.forEach(function (condBtn) {
-        condBtn.addEventListener('click', function () {
-            const isCurrentlyActive = this.classList.contains('cond-active');
-            condChips.forEach(function (c) {
-                c.classList.remove('cond-active');
-            });
-            if (!isCurrentlyActive) {
-                this.classList.add('cond-active');
-                const cond = this.getAttribute('data-cond') || this.textContent.trim();
-                showToast('Kondisi: ' + cond);
-            } else {
-                showToast('Filter kondisi dimatikan');
+            if (searchForm) {
+                searchForm.submit();
             }
         });
     });
 
-    // 6. Urutkan Dropdown (Sort Select)
+    // 3. Urutkan Dropdown (Sort Select) - submit form GET
     if (sortSelect) {
         sortSelect.addEventListener('change', function () {
-            const selectedText = this.options[this.selectedIndex].text;
-            showToast('Urutan: ' + selectedText);
+            if (this.form) {
+                this.form.submit();
+            }
         });
     }
 

@@ -6,86 +6,14 @@ if (!function_exists('url')) {
     require_once __DIR__ . '/../../Core/Router.php';
 }
 
-// DATA: Variabel kontrol halaman & filter
-$page_title = 'Vintage Carhartt Detroit Jacket J97 Tan - BaThrift';
+$page_title = (string) ($model['title'] ?? 'Detail Barang - BaThrift');
 $active_nav = 'belanja';
-$cart_count = 3;
-
-// DATA: Detail produk utama
-$product = [
-    'id' => 1,
-    'title' => 'CARHARTT DETROIT CANVAS JACKET J97 TAN (1998)',
-    'brand' => 'CARHARTT WORKWEAR',
-    'category' => 'Outerwear',
-    'category_tag' => 'OUTERWEAR / VINTAGE WORKWEAR',
-    'price' => 1450000,
-    'price_formatted' => 'Rp 1.450.000',
-    'size' => 'SIZE L',
-    'condition' => 'minus',
-    'condition_label' => 'ADA MINUS (7.5/10)',
-    'code' => 'DET-J97-98',
-    'description' => 'Arsip asli Carhartt Detroit Jacket kode model J97 warna Tan klasik era 1998. Bahan heavyweight duck canvas 12oz kokoh dengan kerah korduroi cokelat tua dan interior blanket lining bermotif Aztec khas rilisan 90-an. Bukan barang reproduksi modern. Sudah melalui proses pencucian deep-clean profesional, bebas bau apek gudang, dan siap langsung dipakai melangkah di jalanan.',
-    'images' => [
-        [
-            'title' => 'Tampak Depan Lengkap',
-            'tag' => 'DEPAN',
-            'is_minus' => false,
-            'url' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBanbmgOqvsFqiB1uvtBVN3Xzq65AX7mWYbiwLw8SmTKTTsEjGfhp-jaDPpGw--anzGoPnqpQfBC69cUbi1NVklavmioh_S_thSoXdGy2OJLB8JjUpk4iQ1BKcaGu41PH6FCf0teZIgkuyOmSG64XtmSiB-EkUAkF4lSgqf9cAYrTdsaXza_TT9hDlrpLOfAnBIpsn52nFhW1nZ3OiZ8AuJP-CUOmvtcbJKVBOWYEs'
-        ],
-        [
-            'title' => 'Tag Leher Vintage',
-            'tag' => 'TAG USA',
-            'is_minus' => false,
-            'url' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuC5x71jrFkRJBvUyJwpHEu7IETP_HKK99ICXTjz_QeO4Wn7YSmF9p9Pkeoa2VmV9TJvskU6ZQ3PqhhIbi19jnrY4n0S8bUKcXVgHmh0Dx5ScFoXDX24xTUuDeOofc2PqJfHOVdHd-ts3kahgiLrfNxB3Z9qxFSGoOTQbwQdXWGorAMyQHKIK-S4qoaatnFuiHe6qtL4RXAXeG3F-chjKCcXXgKFf5Wx0WEe06CCmcg'
-        ],
-        [
-            'title' => 'Korduroi Kerah',
-            'tag' => 'KERAH',
-            'is_minus' => false,
-            'url' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuDnXlvF0QjaItIFLo5V8oktaYhaouEePQkgGdhqsbSftJfpqKCaYJ0Id-JEi6oRko5tiNWBO_mZYdtXbYQtQWvXoEAWmXf58YccCbSraxIbhh_RMBia8e-SlKAPsdGb4jnHiUlrE7EgfxUJx-LuuveleuPorwWv-AkXKRNjMS0sggCN_aTOHEoLIUDdipCMxWxNUgIqcCGXcTvO9dXAhv8O5jAf1mLNjM6J649Dagk'
-        ],
-        [
-            'title' => 'Zoom Minus Pinhole',
-            'tag' => 'MINUS',
-            'is_minus' => true,
-            'url' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBSguNjspFiw8sXQo1hDDA5leQHi9aRaDSvKD3eEflc6UOqr_uY8bP8sFQgHG6Gr9oRYNNQv4Qm4qswOxxA2jz8TpQ_PP5dsg5amgd1kex4BeVKly274HdEOz16KZRHv1CTMkz5K-l8pUZ7wpE1_XkMozuFFzKZ3F_Jtq1Wdz_kwE2LB5ZClGEiZ9VvQp3uAkquW_-WLkHqMonD-RO0KPhizleHitMmeeBgArhx-Fk'
-        ]
-    ]
-];
-
-// DATA: Daftar spesifikasi ukuran dimensi
-$dimensions = [
-    'Panjang: 68 cm',
-    'Lebar Dada: 59 cm',
-    'Lengan: 62 cm'
-];
-
-// DATA: Catatan transparansi cacat/minus
-$defects = [
-    [
-        'title' => '1. Faded Alami (Patina):',
-        'desc' => 'Sun-faded merata di bagian siku luar dan punuk bahu kiri khas usia pakaian 25+ tahun, menambah karakter vintage workwear.'
-    ],
-    [
-        'title' => '2. Lubang Mikro (Pinhole 2mm):',
-        'desc' => 'Ada lubang mikro di saku bawah kanan, sudah diperbaiki rapi dengan bordir teknik sashiko vintage agar serat kain tidak merembet.'
-    ],
-    [
-        'title' => '3. Hardware / Hardware Zipper:',
-        'desc' => 'Tarikan zipper YKK kuningan berfungsi lancar. Kancing snap pergelangan tangan memiliki sedikit oksidasi alami (khas vintage).'
-    ]
-];
-
-// DATA: Informasi toko / penjual
-$seller = [
-    'id' => 12,
-    'name' => 'ArchiveJakarta',
-    'initials' => 'AJ',
-    'badge' => 'PRO VERIFIED',
-    'rating' => '4.9',
-    'successful_transactions' => 124,
-    'city' => 'Jaksel'
-];
+$cart_count = (int) ($model['cart_count'] ?? 0);
+$product = $model['product'] ?? [];
+$seller = $model['seller'] ?? [];
+$isSold = !empty($model['isSold']);
+$isOwner = !empty($model['isOwner']);
+$defectNotes = trim((string) ($product['defect_notes'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="id" xml:lang="id">
@@ -111,57 +39,36 @@ $seller = [
     <!-- Konten Utama Detail Barang -->
     <main class="detail-main">
         <div class="detail-wrapper">
-            <!-- SIMULATION CONTROLLER (PREVIEW TESTING BAR) -->
-            <div class="sim-controller">
-                <div class="sim-info">
-                    <span class="sim-tag">MODE PREVIEW</span>
-                    <span class="sim-label">Simulasi Tampilan Status Barang:</span>
-                </div>
-                <div class="sim-buttons" id="state-toggle-group">
-                    <button type="button" class="btn-sim-state sim-active" id="btn-state-available">
-                        1. Tersedia (Default)
-                    </button>
-                    <button type="button" class="btn-sim-state" id="btn-state-sold">
-                        2. Barang Terjual (Sold)
-                    </button>
-                    <button type="button" class="btn-sim-state" id="btn-state-owner">
-                        3. Milik Sendiri (Owner)
-                    </button>
-                </div>
-            </div>
-
             <!-- BREADCRUMBS -->
             <nav class="breadcrumb-nav" aria-label="Breadcrumb">
-                <a class="breadcrumb-link" href="<?= url('/katalog') ?>">
+                <a class="breadcrumb-link" href="<?= url('/') ?>">
                     <span class="material-symbols-outlined">storefront</span>
                     <span>Katalog Belanja</span>
                 </a>
                 <span class="breadcrumb-sep">/</span>
-                <a class="breadcrumb-link" href="<?= url('/katalog') ?>">
-                    <span><?= htmlspecialchars($product['category'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                <a class="breadcrumb-link" href="<?= url('/?category=' . (int) ($product['category_id'] ?? 0)) ?>">
+                    <span><?= htmlspecialchars((string) ($product['category'] ?? 'Thrift'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
                 </a>
                 <span class="breadcrumb-sep">/</span>
                 <span class="breadcrumb-current">
-                    <?= htmlspecialchars($product['title'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                    <?= htmlspecialchars((string) ($product['title'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
                 </span>
             </nav>
 
             <!-- STATE NOTIFICATION BANNERS -->
-            <!-- (Banner State 2: Terjual / Sold) -->
-            <div class="state-banner banner-sold is-hidden" id="banner-sold">
+            <div class="state-banner banner-sold<?= $isSold ? '' : ' is-hidden' ?>" id="banner-sold">
                 <div class="banner-sold-icon">
                     <span class="material-symbols-outlined font-bold">block</span>
                 </div>
                 <div>
                     <div class="banner-sold-title">BARANG SUDAH TERJUAL! (HARTA KARUN HABIS)</div>
                     <p class="banner-sold-desc">
-                        Harta karun vintage ini sudah diamankan dan dibayar oleh thrift hunter lain. Pantau lapak <?= htmlspecialchars($seller['name'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?> untuk restock rilisan berikutnya!
+                        Harta karun vintage ini sudah diamankan oleh thrift hunter lain. Pantau lapak <?= htmlspecialchars((string) ($seller['name'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?> untuk rilisan berikutnya!
                     </p>
                 </div>
             </div>
 
-            <!-- (Banner State 3: Milik Sendiri / Owner) -->
-            <div class="state-banner banner-owner is-hidden" id="banner-owner">
+            <div class="state-banner banner-owner<?= ($isOwner && !$isSold) ? '' : ' is-hidden' ?>" id="banner-owner">
                 <div class="banner-owner-left">
                     <div class="banner-owner-icon">
                         <span class="material-symbols-outlined">inventory_2</span>
@@ -169,12 +76,12 @@ $seller = [
                     <div>
                         <div class="banner-owner-title">&#127991;&#65039; INI POSTINGAN BARANG MILIKMU</div>
                         <p class="banner-owner-desc">
-                            Lapak Toko: <strong><?= htmlspecialchars($seller['name'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></strong>. Anda dapat menyunting rincian deskripsi, harga tawar, atau mengarsipkan arsip thrift ini.
+                            Lapak Toko: <strong><?= htmlspecialchars((string) ($seller['name'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?></strong>. Anda dapat menyunting rincian deskripsi, harga, atau menghapus barang ini.
                         </p>
                     </div>
                 </div>
                 <div class="banner-owner-status-badge">
-                    STATUS: AKTIF TAYANG
+                    STATUS: <?= $isSold ? 'TERJUAL' : 'AKTIF TAYANG' ?>
                 </div>
             </div>
 
@@ -200,10 +107,10 @@ $seller = [
                             </div>
 
                             <!-- Cap Terjual Overlay (State 2 Active) -->
-                            <div class="gallery-sold-stamp is-hidden" id="sold-stamp">
+                            <div class="gallery-sold-stamp<?= $isSold ? '' : ' is-hidden' ?>" id="sold-stamp">
                                 <div class="stamp-box">
                                     <span class="stamp-main-text">TERJUAL!</span>
-                                    <span class="stamp-sub-text">SOLD OUT &#8226; 24 MENIT LALU</span>
+                                    <span class="stamp-sub-text">SOLD OUT</span>
                                 </div>
                             </div>
 
@@ -248,18 +155,16 @@ $seller = [
                                             <span class="seller-pro-tag"><?= htmlspecialchars($seller['badge'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
                                         </div>
                                         <div class="seller-stats-sub">
-                                            <span class="seller-rating-star">&#9733; <?= htmlspecialchars($seller['rating'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
-                                            <span>&#8226;</span>
-                                            <span><?= htmlspecialchars((string)$seller['successful_transactions'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?> Transaksi Sukses</span>
+                                            <span><?= htmlspecialchars((string) ($seller['successful_transactions'] ?? 0), ENT_QUOTES | ENT_XML1, 'UTF-8') ?> Transaksi Sukses</span>
                                             <span>&#8226;</span>
                                             <span class="seller-loc-pill">
                                                 <span class="material-symbols-outlined">location_on</span>
-                                                <span><?= htmlspecialchars($seller['city'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                                <span><?= htmlspecialchars((string) ($seller['city'] ?? 'Indonesia'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
                                             </span>
                                         </div>
                                     </div>
                                 </div>
-                                <a class="btn-visit-shop" href="<?= url('/profil-toko/' . $seller['id']) ?>">
+                                <a class="btn-visit-shop" href="<?= url('/toko/' . urlencode((string) ($seller['slug'] ?? ''))) ?>">
                                     <span>Lihat Toko</span>
                                     <span class="material-symbols-outlined">arrow_forward</span>
                                 </a>
@@ -272,40 +177,40 @@ $seller = [
                         <!-- Header Category Tag & Availability -->
                         <div class="category-availability-row">
                             <span class="badge-cat-tag">
-                                <?= htmlspecialchars($product['category_tag'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                <?= htmlspecialchars((string) ($product['category_tag'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
                             </span>
-                            <span class="badge-availability avail-ready" id="badge-status-availability">
+                            <span class="badge-availability <?= $isSold ? 'avail-sold' : 'avail-ready' ?>" id="badge-status-availability">
                                 <span class="ping-dot"></span>
-                                <span>TERSEDIA (READY)</span>
+                                <span><?= $isSold ? 'SUDAH TERJUAL' : 'TERSEDIA (READY)' ?></span>
                             </span>
                         </div>
 
                         <!-- Product Title -->
                         <h1 class="product-detail-title">
-                            <?= htmlspecialchars($product['title'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                            <?= htmlspecialchars((string) ($product['title'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
                         </h1>
 
                         <!-- Quick Specifications Badges -->
                         <div class="quick-spec-pills">
                             <span class="spec-pill pill-surface">
-                                <?= htmlspecialchars($product['size'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?> (P: 68cm &#8226; L: 59cm)
+                                <?= htmlspecialchars((string) ($product['size'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
                             </span>
                             <span class="spec-pill pill-minus">
-                                KONDISI: <?= htmlspecialchars($product['condition_label'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                KONDISI: <?= htmlspecialchars((string) ($product['condition_label'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
                             </span>
                             <span class="spec-pill pill-surface">
-                                USA TAG VINTAGE
+                                <?= htmlspecialchars((string) ($product['category'] ?? 'THRIFT'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
                             </span>
                             <span class="spec-pill pill-yellow">
-                                &#128293; HANYA 1 PCS (THRIFT ARCHIVE)
+                                &#128293; HANYA 1 PCS (1-OF-1 ARCHIVE)
                             </span>
                         </div>
 
                         <!-- Price Section -->
                         <div class="price-display-box">
                             <div class="price-meta">
-                                <span class="price-label">Harga Pasaran Arsip:</span>
-                                <span class="price-number"><?= htmlspecialchars($product['price_formatted'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                <span class="price-label">Harga Jual Kurasi:</span>
+                                <span class="price-number"><?= htmlspecialchars((string) ($product['price_formatted'] ?? 'Rp 0'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
                             </div>
                             <div class="badge-nego-tipis">
                                 &#128172; BISA NEGO TIPIS
@@ -313,7 +218,6 @@ $seller = [
                         </div>
 
                         <!-- Catatan Minus / Cacat (Transparansi Thrift) -->
-                        <!-- LOOP: defects -->
                         <div class="defect-warning-box">
                             <div class="defect-header">
                                 <div class="defect-title-group">
@@ -325,15 +229,17 @@ $seller = [
                                 </span>
                             </div>
                             <ul class="defect-list">
-                                <?php foreach ($defects as $defect): ?>
+                                <?php if ($defectNotes !== ''): ?>
                                     <li class="defect-item">
                                         <span class="defect-bullet">&#8226;</span>
-                                        <span>
-                                            <strong><?= htmlspecialchars($defect['title'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></strong>
-                                            <?= htmlspecialchars($defect['desc'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
-                                        </span>
+                                        <span><?= nl2br(htmlspecialchars($defectNotes, ENT_QUOTES | ENT_XML1, 'UTF-8')) ?></span>
                                     </li>
-                                <?php endforeach; ?>
+                                <?php else: ?>
+                                    <li class="defect-item">
+                                        <span class="defect-bullet">&#8226;</span>
+                                        <span>Tidak ada catatan minus khusus. Kondisi pakaian sesuai foto dan deskripsi penjual.</span>
+                                    </li>
+                                <?php endif; ?>
                             </ul>
                         </div>
 
@@ -341,23 +247,26 @@ $seller = [
                         <div class="product-desc-box">
                             <div class="desc-box-header">
                                 <span class="desc-box-title">RINCIAN &amp; RIWAYAT PAKAIAN</span>
-                                <span class="desc-code">KODE: <?= htmlspecialchars($product['code'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                <span class="desc-code">KODE: <?= htmlspecialchars((string) ($product['code'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
                             </div>
                             <p class="desc-content">
-                                <?= htmlspecialchars($product['description'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                <?= nl2br(htmlspecialchars((string) ($product['description'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8')) ?>
                             </p>
-                            <!-- LOOP: dimensions -->
                             <div class="dimensions-grid">
-                                <?php foreach ($dimensions as $dim): ?>
-                                    <div class="dim-pill">
-                                        <?= htmlspecialchars($dim, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
-                                    </div>
-                                <?php endforeach; ?>
+                                <div class="dim-pill">
+                                    Ukuran: <?= htmlspecialchars((string) ($product['size'] ?? '-'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                </div>
+                                <div class="dim-pill">
+                                    Kategori: <?= htmlspecialchars((string) ($product['category'] ?? '-'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                </div>
+                                <div class="dim-pill">
+                                    Stok: 1 Pcs (Unik)
+                                </div>
                             </div>
                         </div>
 
                         <!-- ACTION BUTTONS: 1. State Available (Default) -->
-                        <div class="actions-container" id="actions-available">
+                        <div class="actions-container<?= ($isSold || $isOwner) ? ' is-hidden' : '' ?>" id="actions-available">
                             <div class="actions-row-grid">
                                 <button type="button" class="btn-act-cart" id="btn-add-cart">
                                     <span class="material-symbols-outlined">add_shopping_cart</span>
@@ -381,7 +290,7 @@ $seller = [
                         </div>
 
                         <!-- ACTION BUTTONS: 2. State Sold -->
-                        <div class="actions-container is-hidden" id="actions-sold">
+                        <div class="actions-container<?= $isSold ? '' : ' is-hidden' ?>" id="actions-sold">
                             <div class="actions-row-grid">
                                 <button type="button" class="btn-disabled-sold" disabled="disabled">
                                     <span class="material-symbols-outlined">shopping_cart_off</span>
@@ -392,31 +301,34 @@ $seller = [
                                     <span>SUDAH TERJUAL</span>
                                 </button>
                             </div>
-                            <button type="button" class="btn-alert-similar" id="btn-alert-similar">
-                                <span class="material-symbols-outlined">notifications</span>
-                                <span>CARI &amp; BERI TAHU SAYA BARANG SERUPA</span>
-                            </button>
+                            <a class="btn-alert-similar" href="<?= url('/?category=' . (int) ($product['category_id'] ?? 0)) ?>">
+                                <span class="material-symbols-outlined">search</span>
+                                <span>CARI BARANG SERUPA DI KATALOG</span>
+                            </a>
                         </div>
 
                         <!-- ACTION BUTTONS: 3. State Owner -->
-                        <div class="actions-container is-hidden" id="actions-owner">
+                        <div class="actions-container<?= ($isOwner && !$isSold) ? '' : ' is-hidden' ?>" id="actions-owner">
                             <div class="owner-panel-tag">
                                 Panel Pengaturan Lapak Penjual
                             </div>
                             <div class="actions-row-grid">
-                                <button type="button" class="btn-owner-edit" id="btn-owner-edit">
+                                <a class="btn-owner-edit" href="<?= url('/barang-saya/edit?id=' . (int) ($product['id'] ?? 0)) ?>">
                                     <span class="material-symbols-outlined">edit</span>
-                                    <span>&#9999;&#65039; EDIT BARANG</span>
-                                </button>
-                                <button type="button" class="btn-owner-stats" id="btn-owner-stats">
-                                    <span class="material-symbols-outlined">monitoring</span>
-                                    <span>&#128202; STATISTIK (412 VIEW)</span>
-                                </button>
+                                    <span>EDIT BARANG</span>
+                                </a>
+                                <a class="btn-owner-stats" href="<?= url('/barang-saya') ?>">
+                                    <span class="material-symbols-outlined">inventory_2</span>
+                                    <span>KELOLA BARANG SAYA</span>
+                                </a>
                             </div>
-                            <button type="button" class="btn-owner-delete" id="btn-owner-delete">
-                                <span class="material-symbols-outlined">delete</span>
-                                <span>&#128465;&#65039; HAPUS POSTINGAN DARI KATALOG</span>
-                            </button>
+                            <form action="<?= url('/barang-saya/delete') ?>" method="post">
+                                <input type="hidden" name="item_id" value="<?= htmlspecialchars((string) ($product['id'] ?? 0), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                                <button type="submit" class="btn-owner-delete" id="btn-owner-delete">
+                                    <span class="material-symbols-outlined">delete</span>
+                                    <span>HAPUS POSTINGAN DARI KATALOG</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>
