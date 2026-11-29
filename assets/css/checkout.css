@@ -1,0 +1,1010 @@
+/* ==========================================================================
+   BaThrift - Checkout Pesanan Stylesheet
+   Gaya: Neo-Brutalisme Murni (Native CSS, Tanpa Tailwind)
+   ========================================================================== */
+
+.co-main {
+    width: 100%;
+    min-height: calc(100vh - 80px);
+    background-color: var(--warna-latar);
+    padding: 2rem 0 4rem;
+}
+
+.co-wrapper {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+/* Top Bar */
+.co-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--warna-border);
+}
+
+.co-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-judul);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--warna-teks-redup);
+}
+
+.co-breadcrumb-link {
+    color: var(--warna-teks-redup);
+    text-decoration: underline;
+}
+
+.co-breadcrumb-link:hover {
+    color: var(--warna-teks);
+}
+
+.co-breadcrumb-current {
+    background-color: var(--warna-utama);
+    color: var(--warna-teks);
+    padding: 0.15rem 0.5rem;
+    border: 1.5px solid var(--warna-border);
+}
+
+.co-escrow-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--warna-kartu);
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-sm);
+    padding: 0.3rem 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.co-escrow-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: var(--warna-aksen-pink);
+    border: 1.5px solid var(--warna-border);
+}
+
+/* Header Title Row */
+.co-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.co-sticker-tag {
+    display: inline-block;
+    background-color: var(--warna-aksen-pink);
+    color: var(--warna-teks);
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.2rem 0.5rem;
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-sm);
+    transform: rotate(-1deg);
+    margin-bottom: 0.5rem;
+}
+
+.co-page-title {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: clamp(2rem, 4vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+}
+
+.co-verified-box {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background-color: var(--warna-utama);
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-lg);
+    padding: 0.65rem 1rem;
+}
+
+.co-verified-text {
+    display: flex;
+    flex-direction: column;
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    line-height: 1.25;
+}
+
+/* Alerts */
+.co-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-md);
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+}
+
+.co-alert-success {
+    background-color: #d8f5dd;
+    color: var(--warna-teks);
+}
+
+.co-alert-error {
+    background-color: var(--warna-error-bg);
+    color: var(--warna-error);
+}
+
+/* Main Grid */
+.co-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (min-width: 1024px) {
+    .co-grid {
+        grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    }
+}
+
+.co-left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+/* Card Base */
+.co-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-lg);
+    padding: 1.5rem;
+}
+
+.co-card-highlight {
+    box-shadow: var(--bayangan-xl);
+}
+
+.co-card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.25rem;
+    border-bottom: var(--border-kartu);
+}
+
+.co-step-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.co-step-badge {
+    background-color: var(--warna-teks);
+    color: var(--warna-kartu);
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.2rem 0.55rem;
+    text-transform: uppercase;
+}
+
+.co-card-title {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.co-btn-small {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--warna-surface-container);
+    color: var(--warna-teks);
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-sm);
+    padding: 0.4rem 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+}
+
+.co-btn-small:hover {
+    background-color: var(--warna-utama);
+}
+
+/* Address List */
+.co-address-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.co-address-card {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: var(--border-tipis);
+    background-color: var(--warna-kartu);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.co-address-card:hover {
+    background-color: var(--warna-surface-container);
+}
+
+.co-address-selected {
+    border: var(--border-kartu);
+    background-color: #fff6cf;
+    box-shadow: var(--bayangan-lg);
+}
+
+.co-address-left {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.co-address-radio {
+    width: 18px;
+    height: 18px;
+    margin-top: 0.25rem;
+    accent-color: var(--warna-teks);
+    cursor: pointer;
+}
+
+.co-address-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.35rem;
+}
+
+.co-addr-label {
+    background-color: var(--warna-utama);
+    border: 1.5px solid var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 0.1rem 0.45rem;
+}
+
+.co-addr-phone {
+    background-color: var(--warna-surface-container);
+    border: 1.5px solid var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.1rem 0.45rem;
+}
+
+.co-addr-name {
+    font-family: var(--font-judul);
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 0.25rem;
+}
+
+.co-addr-full {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--warna-teks-redup);
+    line-height: 1.45;
+}
+
+.co-addr-check {
+    display: none;
+    background-color: var(--warna-teks);
+    color: var(--warna-kartu);
+    padding: 0.2rem;
+}
+
+.co-address-selected .co-addr-check {
+    display: inline-flex;
+}
+
+.co-empty-address {
+    padding: 1.25rem;
+    border: 2px dashed var(--warna-border);
+    background-color: var(--warna-surface-container);
+}
+
+.co-empty-address p {
+    margin: 0 0 0.75rem;
+    font-weight: 500;
+}
+
+/* Multi-Seller Items */
+.co-lemari-pill {
+    background-color: var(--warna-aksen-pink-muda);
+    border: 1.5px solid var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 0.2rem 0.6rem;
+    text-transform: uppercase;
+}
+
+.co-info-strip {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    background-color: var(--warna-surface-container);
+    border: var(--border-tipis);
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.co-info-strip p {
+    margin: 0;
+    font-size: 0.88rem;
+}
+
+.co-stores-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.co-store-box {
+    border: var(--border-kartu);
+    background-color: var(--warna-latar);
+    box-shadow: var(--bayangan-md);
+    padding: 1rem;
+}
+
+.co-store-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background-color: var(--warna-surface-container);
+    border-bottom: var(--border-tipis);
+    margin: -1rem -1rem 1rem;
+    padding: 0.75rem 1rem;
+}
+
+.co-store-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.co-store-name-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.co-store-name {
+    font-family: var(--font-judul);
+    font-size: 1rem;
+}
+
+.co-seller-tag {
+    background-color: var(--warna-utama);
+    border: 1.5px solid var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 0.1rem 0.35rem;
+}
+
+.co-store-city {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: 0.78rem;
+    color: var(--warna-teks-redup);
+}
+
+.co-store-city .material-symbols-outlined {
+    font-size: 15px;
+}
+
+.co-packet-badge {
+    background-color: var(--warna-teks);
+    color: var(--warna-kartu);
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.2rem 0.55rem;
+}
+
+.co-items-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.co-item-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px solid rgba(30, 28, 18, 0.18);
+}
+
+.co-item-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex: 1 1 260px;
+}
+
+.co-item-thumb {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-sm);
+    background-color: var(--warna-surface-high);
+    overflow: hidden;
+}
+
+.co-item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.co-item-name {
+    margin: 0 0 0.3rem;
+    font-family: var(--font-judul);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.co-item-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    font-family: var(--font-judul);
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.co-tag-size,
+.co-tag-cond {
+    padding: 0.12rem 0.4rem;
+    border: 1.5px solid var(--warna-border);
+}
+
+.co-tag-size {
+    background-color: var(--warna-surface-container);
+}
+
+.co-badge-mint {
+    background-color: var(--warna-hijau-mint);
+}
+
+.co-badge-good {
+    background-color: var(--warna-utama);
+}
+
+.co-badge-minus {
+    background-color: var(--warna-aksen-pink-muda);
+}
+
+.co-tag-qty {
+    color: var(--warna-teks-redup);
+    align-self: center;
+}
+
+.co-item-price {
+    font-family: var(--font-judul);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.co-note-group {
+    margin-top: 0.85rem;
+}
+
+.co-note-label {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+}
+
+.co-note-input {
+    width: 100%;
+    padding: 0.55rem 0.75rem;
+    border: var(--border-tipis);
+    background-color: var(--warna-kartu);
+    font-family: var(--font-isi);
+    font-size: 0.88rem;
+}
+
+.co-note-input:focus {
+    outline: none;
+    box-shadow: var(--bayangan-sm);
+}
+
+.co-store-subtotal {
+    margin-top: 0.85rem;
+    padding: 0.55rem 0.75rem;
+    background-color: var(--warna-surface-container);
+    border: 1.5px solid var(--warna-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-judul);
+    font-size: 0.9rem;
+}
+
+/* P2P Rule Box + Admin Bank Accounts */
+.co-p2p-rule-box {
+    position: relative;
+    background-color: var(--warna-utama);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-xl);
+    padding: 1.75rem 1.5rem 1.5rem;
+}
+
+.co-p2p-floating-label {
+    position: absolute;
+    top: -14px;
+    left: 1.25rem;
+    background-color: var(--warna-teks);
+    color: var(--warna-kartu);
+    border: var(--border-tipis);
+    padding: 0.15rem 0.65rem;
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+}
+
+.co-p2p-rule-inner {
+    display: flex;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+.co-p2p-icon-box {
+    background-color: var(--warna-kartu);
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-sm);
+    padding: 0.5rem;
+    flex-shrink: 0;
+}
+
+.co-p2p-rule-content h3 {
+    margin: 0 0 0.5rem;
+    font-family: var(--font-judul);
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.co-p2p-quote {
+    background-color: var(--warna-kartu);
+    border: var(--border-tipis);
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: var(--warna-aksen-pink-hover);
+    margin-bottom: 0.65rem;
+}
+
+.co-p2p-rule-content p {
+    margin: 0 0 1rem;
+    font-size: 0.92rem;
+    line-height: 1.5;
+}
+
+.co-bank-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+}
+
+.co-bank-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-sm);
+    padding: 0.85rem;
+}
+
+.co-bank-name {
+    display: inline-block;
+    background-color: var(--warna-teks);
+    color: var(--warna-kartu);
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 0.15rem 0.5rem;
+    margin-bottom: 0.4rem;
+}
+
+.co-bank-number {
+    font-family: var(--font-judul);
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.co-bank-holder {
+    font-size: 0.78rem;
+    color: var(--warna-teks-redup);
+    margin-top: 0.2rem;
+}
+
+.co-btn-copy {
+    margin-top: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background-color: var(--warna-utama);
+    border: 1.5px solid var(--warna-border);
+    padding: 0.25rem 0.55rem;
+    font-family: var(--font-judul);
+    font-size: 0.7rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.co-btn-copy .material-symbols-outlined {
+    font-size: 14px;
+}
+
+/* Sticky Summary */
+.co-summary-col {
+    position: sticky;
+    top: 6rem;
+}
+
+.co-summary-card {
+    position: relative;
+    background-color: var(--warna-kartu);
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-xl);
+    padding: 1.5rem;
+}
+
+.co-summary-stamp {
+    position: absolute;
+    top: -14px;
+    right: -10px;
+    background-color: var(--warna-aksen-pink);
+    color: var(--warna-teks);
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-sm);
+    padding: 0.25rem 0.65rem;
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    transform: rotate(4deg);
+}
+
+.co-summary-head {
+    border-bottom: var(--border-kartu);
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.co-summary-tag {
+    display: inline-block;
+    background-color: var(--warna-surface-high);
+    border: 1.5px solid var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 0.1rem 0.4rem;
+}
+
+.co-summary-title {
+    margin: 0.35rem 0 0;
+    font-family: var(--font-judul);
+    font-size: 1.4rem;
+    font-weight: 800;
+}
+
+.co-summary-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    font-size: 0.92rem;
+}
+
+.co-summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.co-summary-store-row {
+    align-items: flex-start;
+}
+
+.co-summary-store-name {
+    display: block;
+    font-weight: 600;
+}
+
+.co-summary-store-sub {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--warna-teks-redup);
+}
+
+.co-summary-count-pill {
+    background-color: var(--warna-surface-container);
+    border: 1.5px solid var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    font-weight: 800;
+    padding: 0.15rem 0.45rem;
+}
+
+.co-summary-fee-row {
+    padding-top: 0.65rem;
+    border-top: 1.5px dashed var(--warna-border);
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.co-fee-free {
+    background-color: var(--warna-utama);
+    border: 1.5px solid var(--warna-border);
+    padding: 0.15rem 0.45rem;
+}
+
+.co-total-box {
+    background-color: var(--warna-latar);
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-md);
+    padding: 0.85rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.co-total-label {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+}
+
+.co-total-val {
+    font-family: var(--font-judul);
+    font-size: 1.85rem;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.co-total-note {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-judul);
+    font-size: 0.7rem;
+    font-weight: 800;
+    margin-top: 0.25rem;
+}
+
+.co-total-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: var(--warna-aksen-pink);
+}
+
+.co-btn-submit {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--warna-utama);
+    color: var(--warna-teks);
+    border: var(--border-kartu);
+    box-shadow: 5px 5px 0px var(--warna-border);
+    padding: 0.85rem 1rem;
+    font-family: var(--font-judul);
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.co-btn-submit:hover:not(:disabled) {
+    background-color: var(--warna-utama-hover);
+}
+
+.co-btn-submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.co-checklist {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: var(--border-tipis);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.co-check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+}
+
+.co-check-item .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--warna-aksen-biru-teks);
+}
+
+/* Success Mode */
+.co-status-pill {
+    background-color: var(--warna-utama);
+    border: var(--border-tipis);
+    padding: 0.25rem 0.6rem;
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.co-success-desc {
+    margin: 0 0 1.25rem;
+    line-height: 1.55;
+}
+
+.co-orders-created-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.co-created-order-item {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    border: var(--border-tipis);
+    background-color: var(--warna-latar);
+}
+
+.co-order-code {
+    display: inline-block;
+    background-color: var(--warna-teks);
+    color: var(--warna-kartu);
+    font-family: var(--font-judul);
+    font-size: 0.78rem;
+    font-weight: 800;
+    padding: 0.15rem 0.5rem;
+    margin-bottom: 0.3rem;
+}
+
+.co-order-store {
+    font-size: 0.92rem;
+}
+
+.co-order-deadline {
+    font-size: 0.78rem;
+    color: var(--warna-teks-redup);
+}
+
+.co-order-amount {
+    font-family: var(--font-judul);
+    font-size: 1.2rem;
+    font-weight: 800;
+}
+
+.co-sub-heading {
+    margin: 0 0 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.co-success-actions {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+}
+
+.co-btn-primary,
+.co-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.75rem 1.25rem;
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-md);
+    font-family: var(--font-judul);
+    font-size: 0.9rem;
+    font-weight: 800;
+    text-decoration: none;
+    color: var(--warna-teks);
+}
+
+.co-btn-primary {
+    background-color: var(--warna-utama);
+}
+
+.co-btn-secondary {
+    background-color: var(--warna-kartu);
+}
+
+/* Bottom Pledges */
+.co-pledges-grid {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: var(--border-tebal);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.co-pledge-card {
+    background-color: var(--warna-surface-container);
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-md);
+    padding: 1rem;
+}
+
+.co-pledge-title {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--font-judul);
+    font-size: 0.9rem;
+    font-weight: 800;
+    margin-bottom: 0.35rem;
+}
+
+.co-pledge-card p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--warna-teks-redup);
+}

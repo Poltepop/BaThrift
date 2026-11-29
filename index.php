@@ -23,6 +23,8 @@ add('GET', '/keranjang', 'CartController', 'keranjangIndex', ['auth']);
 add('POST', '/keranjang/add', 'CartController', 'addToCart', ['auth']);
 add('POST', '/keranjang/remove', 'CartController', 'removeFromCart', ['auth']);
 add('POST', '/keranjang/clear', 'CartController', 'clearCart', ['auth']);
+add('GET', '/checkout', 'CheckoutController', 'checkoutIndex', ['auth']);
+add('POST', '/checkout/process', 'CheckoutController', 'processCheckout', ['auth']);
 add('GET', '/profil', 'UserController', 'index', ['auth']);
 add('POST', '/update-user', 'UserController', 'update', ['auth']);
 add('POST', '/delete-avatar', 'UserController', 'deleteAvatar', ['auth']);
