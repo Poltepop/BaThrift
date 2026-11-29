@@ -30,7 +30,7 @@ $defectNotes = trim((string) ($product['defect_notes'] ?? ''));
 
     <!-- Pure Native Stylesheets (Neo-Brutalisme BaThrift) -->
     <link rel="stylesheet" href="<?= url('/assets/css/katalog.css') ?>" />
-    <link rel="stylesheet" href="<?= url('/assets/css/detail-barang.css') ?>" />
+    <link rel="stylesheet" href="<?= url('/assets/css/detail-barang.css') ?>?v=<?= filemtime(__DIR__ . '/../../../assets/css/detail-barang.css') ?>" />
 </head>
 <body>
     <!-- Komponen Header BaThrift (Reusable) -->
@@ -268,10 +268,17 @@ $defectNotes = trim((string) ($product['defect_notes'] ?? ''));
                         <!-- ACTION BUTTONS: 1. State Available (Default) -->
                         <div class="actions-container<?= ($isSold || $isOwner) ? ' is-hidden' : '' ?>" id="actions-available">
                             <div class="actions-row-grid">
-                                <button type="button" class="btn-act-cart" id="btn-add-cart">
-                                    <span class="material-symbols-outlined">add_shopping_cart</span>
-                                    <span>+ KERANJANG</span>
-                                </button>
+                                <form class="add-cart-form" action="<?= htmlspecialchars(url('/keranjang/add'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" method="post">
+                                    <input type="hidden" name="item_id" value="<?= htmlspecialchars((string) ($product['id'] ?? 0), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                                    <button type="submit"
+                                            class="btn-act-cart"
+                                            id="btn-add-cart"
+                                            data-item-id="<?= htmlspecialchars((string) ($product['id'] ?? 0), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
+                                            data-add-url="<?= htmlspecialchars(url('/keranjang/add'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
+                                        <span class="material-symbols-outlined">add_shopping_cart</span>
+                                        <span>+ KERANJANG</span>
+                                    </button>
+                                </form>
                                 <button type="button" class="btn-act-buy" id="btn-buy-now">
                                     <span class="material-symbols-outlined">bolt</span>
                                     <span>BELI SEKARANG &#9889;</span>
@@ -433,6 +440,6 @@ $defectNotes = trim((string) ($product['defect_notes'] ?? ''));
     <?php require __DIR__ . '/../components/footer.php'; ?>
 
     <!-- JavaScript Interaktif DOM -->
-    <script src="<?= url('/assets/js/detail-barang.js') ?>"></script>
+    <script src="<?= url('/assets/js/detail-barang.js') ?>?v=<?= filemtime(__DIR__ . '/../../../assets/js/detail-barang.js') ?>"></script>
 </body>
 </html>

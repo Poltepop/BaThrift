@@ -171,25 +171,66 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // 10. Tambah ke Keranjang (+ Keranjang)
-    document.addEventListener('click', function (e) {
-        const addBtn = e.target.closest('[data-action="add-cart"]');
-        if (addBtn) {
-            const productTitle = addBtn.getAttribute('data-title') || 'Barang';
-            // Perbarui badge keranjang di header
-            if (cartBtn) {
-                let badge = cartBtn.querySelector('.cart-badge');
-                if (badge) {
-                    const currentCount = parseInt(badge.textContent, 10) || 0;
-                    badge.textContent = (currentCount + 1).toString();
-                } else {
-                    const newBadge = document.createElement('span');
-                    newBadge.className = 'cart-badge';
-                    newBadge.textContent = '1';
-                    cartBtn.appendChild(newBadge);
-                }
+    function updateHeaderCartBadge(count) {
+        if (!cartBtn) return;
+        let badge = cartBtn.querySelector('.cart-badge');
+        if (count > 0) {
+            if (!badge) {
+                badge = document.createElement('span');
+                badge.className = 'cart-badge';
+                cartBtn.appendChild(badge);
             }
-            showToast('+' + productTitle + ' masuk keranjang!');
+            badge.textContent = String(count);
+        } else if (badge) {
+            badge.remove();
         }
+    }
+
+    document.addEventListener('submit', function (e) {
+        const form = e.target.closest('.add-cart-form');
+        if (!form) {
+            return;
+        }
+        e.preventDefault();
+
+        const addBtn = form.querySelector('.btn-add-cart');
+        const itemInput = form.querySelector('input[name="item_id"]');
+        const itemId = itemInput ? itemInput.value : '';
+        const addUrl = form.getAttribute('action') || '';
+        if (!itemId || !addUrl) {
+            return;
+        }
+
+        if (addBtn) {
+            addBtn.disabled = true;
+        }
+        fetch(addUrl, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json',
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: 'item_id=' + encodeURIComponent(itemId)
+        })
+            .then(function (res) {
+                return res.json();
+            })
+            .then(function (data) {
+                if (data && typeof data.cart_count === 'number') {
+                    updateHeaderCartBadge(data.cart_count);
+                }
+                showToast((data && data.message) ? data.message : 'Berhasil ditambahkan ke keranjang!');
+            })
+            .catch(function () {
+                form.submit();
+            })
+            .finally(function () {
+                if (addBtn) {
+                    addBtn.disabled = false;
+                }
+            });
     });
 
     // 11. Modal Nego Tipis

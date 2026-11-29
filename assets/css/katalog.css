@@ -1195,8 +1195,15 @@ button {
     padding-top: 4px;
 }
 
+.add-cart-form {
+    flex: 1;
+    display: flex;
+    margin: 0;
+}
+
 .btn-add-cart {
     flex: 1;
+    width: 100%;
     background-color: var(--warna-utama);
     border: var(--border-tipis);
     padding: 6px 4px;

@@ -220,21 +220,55 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // 5. Tambah ke Keranjang (+ Keranjang)
     if (btnAddCart) {
-        btnAddCart.addEventListener('click', function () {
-            if (cartBtn) {
-                let badge = cartBtn.querySelector('.cart-badge');
-                if (badge) {
-                    const currentCount = parseInt(badge.textContent, 10) || 0;
-                    badge.textContent = (currentCount + 1).toString();
-                } else {
-                    const newBadge = document.createElement('span');
-                    newBadge.className = 'cart-badge';
-                    newBadge.textContent = '1';
-                    cartBtn.appendChild(newBadge);
+        const addCartForm = btnAddCart.closest('.add-cart-form');
+        if (addCartForm) {
+            addCartForm.addEventListener('submit', function (e) {
+                e.preventDefault();
+                const itemInput = addCartForm.querySelector('input[name="item_id"]');
+                const itemId = itemInput ? itemInput.value : (btnAddCart.getAttribute('data-item-id') || '');
+                const addUrl = addCartForm.getAttribute('action') || (btnAddCart.getAttribute('data-add-url') || '');
+                if (!itemId || !addUrl) {
+                    return;
                 }
-            }
-            showToast('✓ Barang dimasukkan ke keranjang belanja!');
-        });
+
+                btnAddCart.disabled = true;
+                fetch(addUrl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: 'item_id=' + encodeURIComponent(itemId)
+                })
+                    .then(function (res) {
+                        return res.json();
+                    })
+                    .then(function (data) {
+                        if (cartBtn && data && typeof data.cart_count === 'number') {
+                            let badge = cartBtn.querySelector('.cart-badge');
+                            if (data.cart_count > 0) {
+                                if (!badge) {
+                                    badge = document.createElement('span');
+                                    badge.className = 'cart-badge';
+                                    cartBtn.appendChild(badge);
+                                }
+                                badge.textContent = String(data.cart_count);
+                            } else if (badge) {
+                                badge.remove();
+                            }
+                        }
+                        showToast((data && data.message) ? data.message : 'Barang dimasukkan ke keranjang belanja!');
+                    })
+                    .catch(function () {
+                        addCartForm.submit();
+                    })
+                    .finally(function () {
+                        btnAddCart.disabled = false;
+                    });
+            });
+        }
     }
 
     // 6. Beli Sekarang
