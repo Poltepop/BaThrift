@@ -487,6 +487,380 @@ function storeProduk(): void {
     }
 
     $_SESSION['flash-success'] = 'Produk berhasil dipublikasikan ke etalase toko!';
-    redirect('/dashboard-toko');
+    redirect('/barang-saya');
     exit();
+}
+
+function collectUploadedPhotoFiles(): array {
+    $uploadedFiles = [];
+    if (!empty($_FILES['photos']) && is_array($_FILES['photos']['name'])) {
+        $count = count($_FILES['photos']['name']);
+        for ($i = 0; $i < $count; $i++) {
+            $errCode = $_FILES['photos']['error'][$i] ?? UPLOAD_ERR_NO_FILE;
+            if ($errCode === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            $uploadedFiles[] = [
+                'name'     => $_FILES['photos']['name'][$i] ?? '',
+                'type'     => $_FILES['photos']['type'][$i] ?? '',
+                'tmp_name' => $_FILES['photos']['tmp_name'][$i] ?? '',
+                'error'    => $errCode,
+                'size'     => $_FILES['photos']['size'][$i] ?? 0,
+            ];
+        }
+    }
+    return $uploadedFiles;
+}
+
+function validateSellerItemPayload(array $post): array {
+    $namaBarang = trim((string) ($post['nama_barang'] ?? ''));
+    $categoryId = (int) ($post['category_id'] ?? 0);
+    $size = trim((string) ($post['size'] ?? ''));
+    $condition = trim((string) ($post['kondisi_barang'] ?? ''));
+    $defectNotes = trim((string) ($post['catatan_minus'] ?? ''));
+    $rawPrice = preg_replace('/[^0-9]/', '', (string) ($post['harga'] ?? ''));
+    $price = (float) ($rawPrice !== '' ? $rawPrice : 0);
+    $isNego = isset($post['is_nego']) ? 1 : 0;
+    $description = trim((string) ($post['deskripsi'] ?? ''));
+
+    $allowedSizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'all_size', 'other'];
+    $allowedConditions = ['like_new', 'good', 'has_defects'];
+
+    $errors = [];
+
+    if ($msg = validate($namaBarang, required('Nama barang wajib diisi'), max_length(150))) {
+        $errors['nama_barang'] = $msg;
+    }
+
+    if ($categoryId <= 0 || !categoryExists($categoryId)) {
+        $errors['category_id'] = 'Kategori pakaian wajib dipilih dari daftar yang tersedia.';
+    }
+
+    if (!in_array($size, $allowedSizes, true)) {
+        $errors['size'] = 'Ukuran pakaian tidak valid.';
+    }
+
+    if (!in_array($condition, $allowedConditions, true)) {
+        $errors['kondisi_barang'] = 'Tingkat kelayakan kondisi pakaian wajib dipilih.';
+    }
+
+    if ($condition === 'has_defects') {
+        if ($msg = validate($defectNotes, required('Catatan detail minus wajib diisi jika memilih Ada Minus'), max_length(300))) {
+            $errors['catatan_minus'] = $msg;
+        }
+    } else {
+        $defectNotes = '';
+    }
+
+    if ($price <= 0) {
+        $errors['harga'] = 'Harga jual netto harus lebih besar dari Rp 0.';
+    }
+
+    if ($msg = validate($description, required('Deskripsi lengkap wajib diisi'), min_length(60))) {
+        $errors['deskripsi'] = $msg;
+    }
+
+    return [
+        'errors' => $errors,
+        'data'   => [
+            'name'           => $namaBarang,
+            'category_id'    => $categoryId,
+            'size'           => $size,
+            'item_condition' => $condition,
+            'defect_notes'   => $defectNotes,
+            'price'          => $price,
+            'raw_price'      => $rawPrice,
+            'is_nego'        => $isNego,
+            'description'    => $description,
+        ],
+    ];
+}
+
+function barangSaya(): void {
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $user = getUserById($userId);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $items = getSellerItemsByStoreId($storeId);
+    $categories = getActiveCategories();
+    $orderStats = getStoreOrderStats($storeId);
+
+    $totalCount = count($items);
+    $availableCount = 0;
+    $soldCount = 0;
+    $totalInventoryValue = 0.0;
+
+    foreach ($items as $it) {
+        $status = (string) ($it['status'] ?? 'available');
+        if ($status === 'available') {
+            $availableCount++;
+            $totalInventoryValue += (float) ($it['price'] ?? 0);
+        } elseif ($status === 'sold') {
+            $soldCount++;
+        }
+    }
+
+    $flashSuccess = $_SESSION['flash-barang-saya'] ?? ($_SESSION['flash-success'] ?? '');
+    $flashError = $_SESSION['errors-barang-saya'] ?? '';
+    unset($_SESSION['flash-barang-saya'], $_SESSION['flash-success'], $_SESSION['errors-barang-saya']);
+
+    Render('penjual/barang-saya', [
+        'title'               => 'Barang Saya - ' . ($store['name'] ?? 'BaThrift'),
+        'user'                => $user,
+        'store'               => $store,
+        'items'               => $items,
+        'categories'          => $categories,
+        'orderStats'          => $orderStats,
+        'totalCount'          => $totalCount,
+        'availableCount'      => $availableCount,
+        'soldCount'           => $soldCount,
+        'totalInventoryValue' => $totalInventoryValue,
+        'flashSuccess'        => $flashSuccess,
+        'flashError'          => $flashError,
+    ]);
+}
+
+function editProduk(): void {
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $user = getUserById($userId);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $itemId = (int) ($_GET['id'] ?? 0);
+    $item = getItemByIdAndStoreId($itemId, $storeId);
+
+    if ($item === null) {
+        $_SESSION['errors-barang-saya'] = 'Barang tidak ditemukan atau bukan milik toko Anda.';
+        redirect('/barang-saya');
+        exit();
+    }
+
+    if (in_array((string) ($item['status'] ?? ''), ['sold', 'reserved'], true) || itemHasOrders($itemId)) {
+        $_SESSION['errors-barang-saya'] = 'Barang yang sudah terjual atau sedang dalam pesanan tidak dapat diubah.';
+        redirect('/barang-saya');
+        exit();
+    }
+
+    $rawPhotos = getItemPhotos($itemId);
+    $formattedPhotos = [];
+    foreach ($rawPhotos as $photo) {
+        $file = (string) ($photo['photo_file'] ?? '');
+        if ($file === '') {
+            continue;
+        }
+        $formattedPhotos[] = [
+            'id'   => (int) $photo['id'],
+            'url'  => url('/assets/img/items/' . $file),
+            'name' => $file,
+            'size' => 'Tersimpan',
+        ];
+    }
+
+    if (empty($formattedPhotos) && !empty($item['main_photo'])) {
+        $formattedPhotos[] = [
+            'id'   => 0,
+            'url'  => url('/assets/img/items/' . $item['main_photo']),
+            'name' => (string) $item['main_photo'],
+            'size' => 'Tersimpan',
+        ];
+    }
+
+    $errors = $_SESSION['errors-edit-produk'] ?? [];
+    $old = $_SESSION['old-edit-produk'] ?? [];
+    unset($_SESSION['errors-edit-produk'], $_SESSION['old-edit-produk']);
+
+    if (!empty($old)) {
+        $item = array_merge($item, $old);
+        $item['id'] = $itemId;
+    }
+    $item['photos'] = $formattedPhotos;
+
+    $categories = getActiveCategories();
+    $orderStats = getStoreOrderStats($storeId);
+
+    Render('penjual/tambah-produk', [
+        'title'      => 'Edit Barang - ' . ($store['name'] ?? 'BaThrift'),
+        'user'       => $user,
+        'store'      => $store,
+        'orderStats' => $orderStats,
+        'categories' => $categories,
+        'errors'     => $errors,
+        'item'       => $item,
+    ]);
+}
+
+function handleDeleteItem(int $itemId, int $storeId): void {
+    $item = getItemByIdAndStoreId($itemId, $storeId);
+    if ($item === null) {
+        $_SESSION['errors-barang-saya'] = 'Barang tidak ditemukan atau bukan milik toko Anda.';
+        redirect('/barang-saya');
+        exit();
+    }
+
+    if (in_array((string) ($item['status'] ?? ''), ['sold', 'reserved'], true) || itemHasOrders($itemId)) {
+        $_SESSION['errors-barang-saya'] = 'Barang yang sudah terjual atau memiliki riwayat pesanan tidak dapat dihapus.';
+        redirect('/barang-saya');
+        exit();
+    }
+
+    if (deleteItemByIdAndStoreId($itemId, $storeId)) {
+        $_SESSION['flash-barang-saya'] = 'Barang "' . ($item['name'] ?? '') . '" berhasil dihapus dari etalase.';
+    } else {
+        $_SESSION['errors-barang-saya'] = 'Gagal menghapus barang. Silakan coba lagi.';
+    }
+
+    redirect('/barang-saya');
+    exit();
+}
+
+function updateProduk(): void {
+    global $conn;
+
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect('/barang-saya');
+        exit();
+    }
+
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $itemId = (int) ($_POST['item_id'] ?? 0);
+    $item = getItemByIdAndStoreId($itemId, $storeId);
+
+    if ($item === null) {
+        $_SESSION['errors-barang-saya'] = 'Barang tidak ditemukan atau bukan milik toko Anda.';
+        redirect('/barang-saya');
+        exit();
+    }
+
+    if (($_POST['action_type'] ?? '') === 'delete') {
+        handleDeleteItem($itemId, $storeId);
+        return;
+    }
+
+    if (in_array((string) ($item['status'] ?? ''), ['sold', 'reserved'], true) || itemHasOrders($itemId)) {
+        $_SESSION['errors-barang-saya'] = 'Barang yang sudah terjual atau sedang dalam pesanan tidak dapat diubah.';
+        redirect('/barang-saya');
+        exit();
+    }
+
+    $validation = validateSellerItemPayload($_POST);
+    $errors = $validation['errors'];
+    $data = $validation['data'];
+
+    $existingPhotos = getItemPhotos($itemId);
+    $validExistingIds = array_map(static fn(array $p): int => (int) $p['id'], $existingPhotos);
+    $postedKeptIds = array_map('intval', (array) ($_POST['kept_photo_ids'] ?? []));
+    $keptPhotoIds = array_values(array_intersect($postedKeptIds, $validExistingIds));
+
+    $uploadedFiles = collectUploadedPhotoFiles();
+    $totalPhotos = count($keptPhotoIds) + count($uploadedFiles);
+
+    if ($totalPhotos < 1) {
+        $errors['photos'] = 'Minimal harus ada 1 foto produk (JPG, PNG, atau WEBP).';
+    } elseif ($totalPhotos > 8) {
+        $errors['photos'] = 'Maksimal 8 foto produk yang dapat disimpan.';
+    }
+
+    $oldInput = [
+        'name'           => $data['name'],
+        'category_id'    => $data['category_id'],
+        'size'           => $data['size'],
+        'item_condition' => $data['item_condition'],
+        'defect_notes'   => $data['defect_notes'],
+        'price'          => $data['raw_price'],
+        'is_nego'        => $data['is_nego'],
+        'description'    => $data['description'],
+    ];
+
+    if (!empty($errors)) {
+        $_SESSION['errors-edit-produk'] = $errors;
+        $_SESSION['old-edit-produk'] = $oldInput;
+        redirect('/barang-saya/edit?id=' . $itemId);
+        exit();
+    }
+
+    $savedPhotos = [];
+    try {
+        foreach ($uploadedFiles as $file) {
+            $savedPhotos[] = uploadItemPhoto($file);
+        }
+    } catch (Throwable $e) {
+        foreach ($savedPhotos as $saved) {
+            deleteItemPhotoFile($saved);
+        }
+        $_SESSION['errors-edit-produk'] = ['photos' => $e->getMessage()];
+        $_SESSION['old-edit-produk'] = $oldInput;
+        redirect('/barang-saya/edit?id=' . $itemId);
+        exit();
+    }
+
+    mysqli_begin_transaction($conn);
+    try {
+        $mainPhoto = syncItemPhotosOnUpdate($itemId, $keptPhotoIds, $savedPhotos);
+        if ($mainPhoto === '') {
+            $mainPhoto = (string) ($item['main_photo'] ?? '');
+        }
+
+        updateItem($itemId, $storeId, [
+            'category_id'    => $data['category_id'],
+            'name'           => $data['name'],
+            'description'    => $data['description'],
+            'price'          => $data['price'],
+            'size'           => $data['size'],
+            'item_condition' => $data['item_condition'],
+            'defect_notes'   => $data['defect_notes'] !== '' ? $data['defect_notes'] : null,
+            'main_photo'     => $mainPhoto,
+        ]);
+
+        mysqli_commit($conn);
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        foreach ($savedPhotos as $saved) {
+            deleteItemPhotoFile($saved);
+        }
+        $_SESSION['errors-edit-produk'] = ['general' => 'Gagal memperbarui barang. Silakan coba lagi.'];
+        $_SESSION['old-edit-produk'] = $oldInput;
+        redirect('/barang-saya/edit?id=' . $itemId);
+        exit();
+    }
+
+    $_SESSION['flash-barang-saya'] = 'Perubahan barang "' . $data['name'] . '" berhasil disimpan!';
+    redirect('/barang-saya');
+    exit();
+}
+
+function deleteProduk(): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect('/barang-saya');
+        exit();
+    }
+
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $itemId = (int) ($_POST['item_id'] ?? 0);
+    handleDeleteItem($itemId, (int) $store['id']);
 }
