@@ -1,0 +1,556 @@
+/* ==========================================================================
+   BaThrift Admin - Pantau Pesanan Stylesheet
+   Gaya: Neo-Brutalisme Murni (Native CSS, Tanpa Tailwind)
+   ========================================================================== */
+
+.po-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+/* Header */
+.po-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 4px solid var(--admin-border, #000000);
+}
+
+.po-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.po-title {
+    margin: 0;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: clamp(1.8rem, 3vw, 2.75rem);
+    font-weight: 800;
+    line-height: 1;
+}
+
+.po-sticker-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: #ffd93d;
+    border: 3px solid #000000;
+    box-shadow: 4px 4px 0px #000000;
+    padding: 0.3rem 0.75rem;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.78rem;
+    font-weight: 800;
+    transform: rotate(-1.5deg);
+}
+
+.po-subtitle {
+    margin: 0.5rem 0 0;
+    color: #4d4633;
+    max-width: 680px;
+}
+
+.po-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.po-btn-primary,
+.po-btn-outline,
+.po-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.6rem 1rem;
+    border: 3px solid #000000;
+    box-shadow: 3px 3px 0px #000000;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #1e1c12;
+    cursor: pointer;
+}
+
+.po-btn-primary {
+    background-color: #ffd93d;
+}
+
+.po-btn-outline {
+    background-color: #ffffff;
+}
+
+.po-btn-danger {
+    background-color: #ffdad6;
+    color: #ba1a1a;
+}
+
+/* Alerts */
+.po-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    border: 3px solid #000000;
+    box-shadow: 4px 4px 0px #000000;
+    font-weight: 700;
+}
+
+.po-alert-success {
+    background-color: #d8f5dd;
+}
+
+.po-alert-error {
+    background-color: #ffdad6;
+    color: #ba1a1a;
+}
+
+/* Metrics */
+.po-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+/* Admin Bank Strip */
+.po-admin-bank-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background-color: #fff6cf;
+    border: 3px solid #000000;
+    box-shadow: 4px 4px 0px #000000;
+    padding: 0.75rem 1rem;
+}
+
+.po-bank-strip-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.po-bank-strip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.po-bank-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: #ffffff;
+    border: 2px solid #000000;
+    padding: 0.25rem 0.6rem;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.78rem;
+}
+
+/* Filter Card */
+.po-filter-card {
+    background-color: #ffffff;
+    border: 3px solid #000000;
+    box-shadow: 5px 5px 0px #000000;
+    padding: 1.25rem;
+}
+
+.po-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 1rem;
+}
+
+.po-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.po-field label {
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+}
+
+.po-field select,
+.po-field input {
+    height: 42px;
+    padding: 0 0.75rem;
+    border: 2.5px solid #000000;
+    background-color: #fff9ec;
+    font-family: var(--font-isi, 'DM Sans', sans-serif);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.po-filter-footer {
+    margin-top: 1rem;
+    padding-top: 0.85rem;
+    border-top: 2px dashed #000000;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.po-presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.po-preset-label {
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #4d4633;
+}
+
+.po-preset-btn {
+    background-color: #f4eddd;
+    border: 2px solid #000000;
+    padding: 0.25rem 0.6rem;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.po-preset-btn:hover {
+    background-color: #ffd93d;
+}
+
+.po-filter-btns {
+    display: flex;
+    gap: 0.5rem;
+}
+
+/* Table Card */
+.po-table-card {
+    background-color: #ffffff;
+    border: 3px solid #000000;
+    box-shadow: 6px 6px 0px #000000;
+}
+
+.po-table-head-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    background-color: #eee8d7;
+    border-bottom: 3px solid #000000;
+    padding: 0.85rem 1.25rem;
+}
+
+.po-table-head-left {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.po-table-head-left h2 {
+    margin: 0;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.po-live-badge {
+    background-color: #000000;
+    color: #ffffff;
+    padding: 0.2rem 0.6rem;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.po-table-scroll {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.po-table {
+    width: 100%;
+    min-width: 1020px;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.po-table thead th {
+    background-color: #f4eddd;
+    border-bottom: 3px solid #000000;
+    border-right: 2px solid #000000;
+    padding: 0.75rem 0.9rem;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.po-table thead th:last-child {
+    border-right: none;
+}
+
+.po-table tbody td {
+    border-bottom: 2px solid #000000;
+    border-right: 2px solid #000000;
+    padding: 0.85rem 0.9rem;
+    font-size: 0.86rem;
+    vertical-align: top;
+}
+
+.po-table tbody td:last-child {
+    border-right: none;
+}
+
+.po-table tbody tr:hover {
+    background-color: #faf3e2;
+}
+
+.po-code-row {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+}
+
+.po-copy-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+    color: #4d4633;
+}
+
+.po-copy-btn .material-symbols-outlined {
+    font-size: 16px;
+}
+
+.po-sub-meta {
+    font-size: 0.74rem;
+    color: #4d4633;
+    margin-top: 0.15rem;
+}
+
+.po-bold {
+    font-weight: 700;
+}
+
+.po-truncate {
+    max-width: 170px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.po-buyer-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.po-avatar-box {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #ffd93d;
+    border: 2px solid #000000;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.po-price-val {
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.98rem;
+    font-weight: 800;
+}
+
+.po-pay-pill,
+.po-status-badge {
+    display: inline-block;
+    margin-top: 0.3rem;
+    padding: 0.2rem 0.5rem;
+    border: 2px solid #000000;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.po-pay-waiting { background-color: #ffe173; }
+.po-pay-verified { background-color: #6bcb77; }
+.po-pay-rejected { background-color: #ffdad6; color: #ba1a1a; }
+.po-pay-none { background-color: #e9e2d2; }
+
+.po-status-awaiting { background-color: #ffd93d; }
+.po-status-processing { background-color: #ccdcff; }
+.po-status-shipped { background-color: #ff6b9d; }
+.po-status-delivered { background-color: #a9c7ff; }
+.po-status-completed { background-color: #6bcb77; }
+.po-status-disputed { background-color: #ffb1c5; }
+.po-status-cancelled { background-color: #ffdad6; color: #ba1a1a; }
+
+.po-center {
+    text-align: center;
+}
+
+.po-actions-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 120px;
+}
+
+.po-inline-form {
+    margin: 0;
+}
+
+.po-btn-act {
+    width: 100%;
+    padding: 0.32rem 0.5rem;
+    border: 2px solid #000000;
+    box-shadow: 2px 2px 0px #000000;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    background-color: #f4eddd;
+}
+
+.po-btn-verify { background-color: #6bcb77; }
+.po-btn-complete { background-color: #6bcb77; }
+.po-btn-proof { background-color: #ccdcff; }
+.po-btn-reject { background-color: #ffe173; }
+.po-btn-cancel { background-color: #ffdad6; color: #ba1a1a; }
+
+.po-empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.po-empty-state .material-symbols-outlined {
+    font-size: 48px;
+}
+
+.po-empty-state h3 {
+    margin: 0.5rem 0 0.25rem;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+}
+
+/* Modals */
+.po-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 1000;
+}
+
+.po-modal-backdrop[hidden] {
+    display: none;
+}
+
+.po-modal {
+    width: 100%;
+    max-width: 480px;
+    background-color: #ffffff;
+    border: 4px solid #000000;
+    box-shadow: 8px 8px 0px #000000;
+}
+
+.po-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    background-color: #ffd93d;
+    border-bottom: 3px solid #000000;
+}
+
+.po-modal-head h3 {
+    margin: 0;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.po-modal-close {
+    background-color: #ffffff;
+    border: 2px solid #000000;
+    font-weight: 800;
+    padding: 0.15rem 0.5rem;
+    cursor: pointer;
+}
+
+.po-modal-body {
+    padding: 1rem;
+}
+
+.po-modal-body p {
+    margin: 0 0 0.5rem;
+}
+
+.po-modal-label {
+    display: block;
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 0.8rem;
+    font-weight: 800;
+    margin-bottom: 0.45rem;
+}
+
+.po-modal-body textarea {
+    width: 100%;
+    border: 2.5px solid #000000;
+    padding: 0.6rem;
+    font-family: var(--font-isi, 'DM Sans', sans-serif);
+}
+
+.po-proof-img-wrap {
+    margin-top: 0.75rem;
+    border: 2px solid #000000;
+    max-height: 300px;
+    overflow: auto;
+    text-align: center;
+    background-color: #f4eddd;
+}
+
+.po-proof-img-wrap img {
+    max-width: 100%;
+    height: auto;
+    display: inline-block;
+}
+
+.po-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-top: 2px solid #000000;
+    background-color: #faf3e2;
+}
