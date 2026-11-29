@@ -55,4 +55,10 @@ add('POST', '/admin/kategori/store', 'CategoryController', 'store', ['auth', 'ad
 add('POST', '/admin/kategori/update', 'CategoryController', 'update', ['auth', 'admin']);
 add('POST', '/admin/kategori/toggle', 'CategoryController', 'toggleStatus', ['auth', 'admin']);
 add('POST', '/admin/kategori/delete', 'CategoryController', 'delete', ['auth', 'admin']);
+add('GET', '/admin/pesanan', 'AdminOrderController', 'index', ['auth', 'admin']);
+add('GET', '/admin/pesanan/export', 'AdminOrderController', 'exportCsv', ['auth', 'admin']);
+add('POST', '/admin/pesanan/verify-payment', 'AdminOrderController', 'verifyPayment', ['auth', 'admin']);
+add('POST', '/admin/pesanan/reject-payment', 'AdminOrderController', 'rejectPayment', ['auth', 'admin']);
+add('POST', '/admin/pesanan/complete', 'AdminOrderController', 'completeOrder', ['auth', 'admin']);
+add('POST', '/admin/pesanan/cancel', 'AdminOrderController', 'forceCancel', ['auth', 'admin']);
 run();
