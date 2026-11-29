@@ -258,3 +258,134 @@ function deleteItemByIdAndStoreId(int $itemId, int $storeId): bool {
         return false;
     }
 }
+
+function getUserCartCount(int $userId): int {
+    global $conn;
+
+    if ($userId <= 0) {
+        return 0;
+    }
+
+    $stmt = mysqli_prepare($conn, "SELECT COUNT(*) AS total FROM cart_items WHERE user_id = ?");
+    mysqli_stmt_bind_param($stmt, 'i', $userId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $row = mysqli_fetch_assoc($result);
+
+    return (int) ($row['total'] ?? 0);
+}
+
+function getCatalogItems(array $filters = [], int $limit = 12, int $offset = 0): array {
+    global $conn;
+
+    $where = [
+        "i.status IN ('available', 'sold')",
+        "s.status = 'active'",
+    ];
+    $types = '';
+    $params = [];
+
+    $keyword = trim((string) ($filters['keyword'] ?? ''));
+    if ($keyword !== '') {
+        $like = '%' . $keyword . '%';
+        $where[] = "(i.name LIKE ? OR i.description LIKE ? OR s.name LIKE ? OR c.name LIKE ?)";
+        $types .= 'ssss';
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    $categoryId = (int) ($filters['category_id'] ?? 0);
+    if ($categoryId > 0) {
+        $where[] = "i.category_id = ?";
+        $types .= 'i';
+        $params[] = $categoryId;
+    }
+
+    $size = trim((string) ($filters['size'] ?? ''));
+    if ($size !== '') {
+        $where[] = "i.size = ?";
+        $types .= 's';
+        $params[] = $size;
+    }
+
+    $condition = trim((string) ($filters['condition'] ?? ''));
+    if ($condition !== '') {
+        $where[] = "i.item_condition = ?";
+        $types .= 's';
+        $params[] = $condition;
+    }
+
+    $whereSql = implode(' AND ', $where);
+
+    $countSql = "SELECT COUNT(*) AS total "
+        . "FROM items i "
+        . "INNER JOIN stores s ON s.id = i.store_id "
+        . "LEFT JOIN categories c ON c.id = i.category_id "
+        . "WHERE " . $whereSql;
+
+    $countStmt = mysqli_prepare($conn, $countSql);
+    if ($types !== '') {
+        mysqli_stmt_bind_param($countStmt, $types, ...$params);
+    }
+    mysqli_stmt_execute($countStmt);
+    $countRes = mysqli_stmt_get_result($countStmt);
+    $countRow = mysqli_fetch_assoc($countRes);
+    $total = (int) ($countRow['total'] ?? 0);
+
+    $sort = (string) ($filters['sort'] ?? 'newest');
+    $orderBy = match ($sort) {
+        'price-low'  => "i.price ASC, i.id DESC",
+        'price-high' => "i.price DESC, i.id DESC",
+        default      => "i.created_at DESC, i.id DESC",
+    };
+
+    $dataSql = "SELECT i.*, "
+        . "c.name AS category_name, "
+        . "s.name AS store_name, s.slug AS store_slug, s.status AS store_status, "
+        . "(SELECT a.city FROM addresses a WHERE a.user_id = s.user_id AND a.is_primary = 1 LIMIT 1) AS seller_city "
+        . "FROM items i "
+        . "INNER JOIN stores s ON s.id = i.store_id "
+        . "LEFT JOIN categories c ON c.id = i.category_id "
+        . "WHERE " . $whereSql . " "
+        . "ORDER BY " . $orderBy . " "
+        . "LIMIT ? OFFSET ?";
+
+    $dataTypes = $types . 'ii';
+    $dataParams = array_merge($params, [$limit, $offset]);
+
+    $dataStmt = mysqli_prepare($conn, $dataSql);
+    mysqli_stmt_bind_param($dataStmt, $dataTypes, ...$dataParams);
+    mysqli_stmt_execute($dataStmt);
+    $dataRes = mysqli_stmt_get_result($dataStmt);
+    $items = $dataRes ? mysqli_fetch_all($dataRes, MYSQLI_ASSOC) : [];
+
+    return [
+        'items' => $items,
+        'total' => $total,
+    ];
+}
+
+function getPublicItemDetail(int $itemId): ?array {
+    global $conn;
+
+    $stmt = mysqli_prepare(
+        $conn,
+        "SELECT i.*, "
+        . "c.name AS category_name, "
+        . "s.id AS store_id, s.user_id AS seller_user_id, s.name AS store_name, s.slug AS store_slug, s.status AS store_status, "
+        . "(SELECT a.city FROM addresses a WHERE a.user_id = s.user_id AND a.is_primary = 1 LIMIT 1) AS seller_city, "
+        . "(SELECT COUNT(*) FROM orders o WHERE o.store_id = s.id AND o.status = 'completed') AS successful_transactions "
+        . "FROM items i "
+        . "INNER JOIN stores s ON s.id = i.store_id "
+        . "LEFT JOIN categories c ON c.id = i.category_id "
+        . "WHERE i.id = ? AND i.status != 'taken_down' AND s.status = 'active' "
+        . "LIMIT 1"
+    );
+    mysqli_stmt_bind_param($stmt, 'i', $itemId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+
+    return mysqli_fetch_assoc($result) ?: null;
+}

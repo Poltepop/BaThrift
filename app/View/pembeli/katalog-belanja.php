@@ -9,174 +9,44 @@ if (!function_exists('url')) {
 // Memuat Komponen
 require_once __DIR__ . '/../components/card.php';
 
-// DATA: Variabel kontrol halaman & filter
-$page_title = 'Katalog Belanja - BaThrift';
+$page_title = (string) ($model['title'] ?? 'Katalog Belanja - BaThrift');
 $active_nav = 'belanja';
-$cart_count = 3;
+$cart_count = (int) ($model['cart_count'] ?? 0);
+$products = $model['products'] ?? [];
+$categories = $model['categories'] ?? [];
+$filters = $model['filters'] ?? [];
+$pagination = $model['pagination'] ?? ['page' => 1, 'per_page' => 12, 'total' => count($products), 'total_pages' => 1];
 
-// DATA: Daftar produk dummy (8 produk terkurasi)
-$products = [
-    [
-        'id' => 1,
-        'title' => 'Detroit Duck Canvas Jacket J97 Tan',
-        'brand' => 'CARHARTT WORKWEAR',
-        'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuDs90M0Nx7C0wHJf3k-5DAcPbckcHRuJsQAG7lOJ_kyHRiGDNNd57Bs9ncVJfTYoFEYwThFdHwgz8PCxAeWJcIPH-2FyZzW37EJWXo7IMT6CetjA-TkT2zpdLJwH6OnmlyNFAptJai5_KEFUfcqTaoT11vNduMkaq-VaZeQpCysaN_mpamSfMQ2BNtkau1rq4j2bRQ7gqXcvPXDrJbZ3CIVDchYhnSXSZE-HDcoeTk',
-        'alt' => 'Detroit Duck Canvas Jacket J97 Tan',
-        'condition' => 'mint',
-        'condition_label' => 'Seperti Baru',
-        'size' => 'SIZE L',
-        'price' => 1450000,
-        'price_formatted' => 'Rp 1.450.000',
-        'specs' => ['P: 68cm', 'L: 59cm'],
-        'seller' => [
-            'name' => 'ArchiveJakarta',
-            'initials' => 'AJ',
-            'city' => 'Jakarta Selatan',
-            'verified' => true
-        ],
-        'is_sold' => false
-    ],
-    [
-        'id' => 2,
-        'title' => 'Nirvana In Utero 1993 Single Stitch Tee',
-        'brand' => 'GIANT / BROCKUM TAG',
-        'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuChhH2WKKUqU5j49t5FsS71NFtIwP1kx8dOejdwU4arhUAvFrDR2HoKDI8ISRZunIWCD47myXm4Efv7dDgSm6dbWhGGKsklQKSFtTh2za-gPWah6NRx6z3z-xWqtr7N6o9iszm6hwAYU9iRLOAR4YIosmNPr-2grsAUh1I-PcqDknUZMb1SYh3T9WpJ_fnqs_rvn8wnf9KKuZDJPKuN0z9cMbM83_DjM17m5VgwiNc',
-        'alt' => 'Nirvana In Utero 1993 Single Stitch Tee',
-        'condition' => 'good',
-        'condition_label' => 'Baik (8.5/10)',
-        'size' => 'SIZE XL',
-        'price' => 890000,
-        'price_formatted' => 'Rp 890.000',
-        'specs' => ['P: 74cm', 'L: 58cm'],
-        'seller' => [
-            'name' => 'BandungThriftGod',
-            'initials' => 'BG',
-            'city' => 'Kota Bandung',
-            'verified' => true
-        ],
-        'is_sold' => false
-    ],
-    [
-        'id' => 3,
-        'title' => "Levi's 501 Selvedge Big E Redline USA",
-        'brand' => 'LEVI STRAUSS &amp; CO.',
-        'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuA9rerCZnJelJn4-rqP7gRjr7StlWaIq1UG7I7-PvvNZWWYcIFg9hMDlLS132So1kiZQ9BrWbuBMBrvjJQ4HOC1z9_aOu_251vs2KYzoJSFL-Hh0mG1JKRG8jP-mWE6hno30JisXu-iWqLATerONZ0tyVv6zcpVFnTY5o13f2QJU8TrmEmMjKf3e49kZXwBO6t95LniDkDbZVZm452MxnuKh3gt8Zc6n8DUEbVNpYA',
-        'alt' => "Levi's 501 Selvedge Big E Redline USA",
-        'condition' => 'sold',
-        'condition_label' => 'TERJUAL',
-        'size' => 'SIZE 32',
-        'price' => 110000,
-        'price_formatted' => 'Rp 1.100.000',
-        'specs' => ['W: 32', 'L: 34', 'Chainstitch'],
-        'seller' => [
-            'name' => 'KoleksiOpa',
-            'initials' => 'KO',
-            'city' => 'Yogyakarta',
-            'verified' => false
-        ],
-        'is_sold' => true
-    ],
-    [
-        'id' => 4,
-        'title' => 'Stussy Fuzzy Dice Knit Jacquard Ivory',
-        'brand' => 'STUSSY TRIBE',
-        'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBdm-g0H6wE_E91HKCDLvTBZCzHERX1q4sJIMcp5943UD122p4iftN2pOeT4MFQNixoNfCIVkVL0sbLxQq0e6OyiOra3FBXgwB3vHYKs3eld3sGUsFJGouAy1oOYSLhBYAfrmE_t_v0QXxPIwiLAUIM232BlTcUI8lncfuHDw6nz_2YBgF5V75UCqdigXjbcEEmtLrxusd6dmW-nyEnr22jyCdpZ8D6_o0BxB0P4-4',
-        'alt' => 'Stussy Fuzzy Dice Knit Jacquard Ivory',
-        'condition' => 'mint',
-        'condition_label' => 'Seperti Baru',
-        'size' => 'SIZE M',
-        'price' => 1150000,
-        'price_formatted' => 'Rp 1.150.000',
-        'specs' => ['P: 66cm', 'L: 56cm', 'Full Tag'],
-        'seller' => [
-            'name' => 'VintageSub',
-            'initials' => 'VS',
-            'city' => 'Surabaya',
-            'verified' => true
-        ],
-        'is_sold' => false
-    ],
-    [
-        'id' => 5,
-        'title' => 'Nike Dunk Low Varsity Green 2021',
-        'brand' => 'NIKE SPORTSWEAR',
-        'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuBOzkWB6ApSK0QjK-_Y4oJibXLvEcGVmn9VyKzeOBQUU6QpDr2d_Lvm3hX4xr8CFsRLyvLatctu-1CeGormtCiBaig5IPqQhOxUi5FFw8xN3AwKvZSqC8OXndrkWbY3IysfBNYG6Lji5jKPDKHfzn3LK0COZX0xUez0oxVt8bfEHdOv0xbsehVyEfMLHbzYTiNfcCvEnXXFHZ_rzqC8klzLEJXT7uRdGsCQnz_fsw8',
-        'alt' => 'Nike Dunk Low Varsity Green 2021',
-        'condition' => 'minus',
-        'condition_label' => 'Minus Box',
-        'size' => 'EUR 42.5',
-        'price' => 720000,
-        'price_formatted' => 'Rp 720.000',
-        'specs' => ['US 9 / 27cm', 'Rep Box'],
-        'seller' => [
-            'name' => 'SneakerPasar',
-            'initials' => 'SP',
-            'city' => 'Tangerang',
-            'verified' => true
-        ],
-        'is_sold' => false
-    ],
-    [
-        'id' => 6,
-        'title' => 'Dickies 874 Original Workpants Dark Navy',
-        'brand' => 'DICKIES SKATE',
-        'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCWizZYo1DCdOzMR4LcqkEr2jmqYopXplcj3IzuHvrjyrRO_9vKTE0WTjyudU9te9dfrQpqIcKS6HcEgwuvmz6eOTFDuSUelV-U-rYZTK6NzsczuYsMNw5Bod1mvYCcir3PNZvM9w3X4J4fjKdl4c_nfmc-UGtssnklcWd-7PN0YiBx77fwYDaSzYlpiJLmBNLpbnfx1-hZ0tNRQIoW1f9Th_J3b0YNuqQqLLTdU6k',
-        'alt' => 'Dickies 874 Original Workpants Dark Navy',
-        'condition' => 'good',
-        'condition_label' => 'Baik (8/10)',
-        'size' => 'SIZE 30',
-        'price' => 320000,
-        'price_formatted' => 'Rp 320.000',
-        'specs' => ['W: 30', 'L: 30', 'No Alteration'],
-        'seller' => [
-            'name' => 'LapakRojak',
-            'initials' => 'LR',
-            'city' => 'Semarang',
-            'verified' => true
-        ],
-        'is_sold' => false
-    ],
-    [
-        'id' => 7,
-        'title' => 'Harley Davidson 3D Emblem Eagle 1996',
-        'brand' => 'HARLEY MOTORCYCLES',
-        'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuA4HCaB0LiGkXKvUwIGGG2SMqQqeednU-5CCtz7-am6i4ZwZmJ0hUcGJDYFR18AhU3Ty_1BfJ0xgwmK5ux8ONz8p1KzfmJoeP55-tyJlHagxD0QAYislK_9YhnBfA1wG9thl7AJ6534oGZ1fqcWmN_sH8JIobsg6X8KjXPfQXY3TzGUhbItY-rYCTaQnxIY9vtWca3_cXjBfUQJokRVz79uGdm-AKEqiyROEkB9SOI',
-        'alt' => 'Harley Davidson 3D Emblem Eagle 1996',
-        'condition' => 'mint',
-        'condition_label' => 'Seperti Baru',
-        'size' => 'SIZE XL',
-        'price' => 650000,
-        'price_formatted' => 'Rp 650.000',
-        'specs' => ['P: 73cm', 'L: 60cm', 'USA Tag'],
-        'seller' => [
-            'name' => 'BikersThrift',
-            'initials' => 'BT',
-            'city' => 'Bekasi',
-            'verified' => true
-        ],
-        'is_sold' => false
-    ],
-    [
-        'id' => 8,
-        'title' => 'Vintage Indigo Sashiko Haori Outerwear',
-        'brand' => 'JAPANESE ARCHIVE',
-        'image' => 'https://lh3.googleusercontent.com/aida-public/AB6AXuCX6KzLgOCz10R1s33CBzd4mR7MuIoxrKnYNnljdXZWf2ETB-Vvm0aKqqBg5oWh81xWhj34E5U7iTxUo4EXdOW5R0ZR47df8nRxwRjDDyCKp_yISgSzWlIL1WJGYVBLLBbiV9KIoMK8i9RsiH4_vBegtHOgFwAtjSNue2udHGIhHPHWOxDxPpj3vSmFb0DbfSNt8dgk-e9erVJ-iuos1_pOIdalbj3k_XHDwOhPYnI',
-        'alt' => 'Vintage Indigo Sashiko Haori Outerwear',
-        'condition' => 'mint',
-        'condition_label' => 'Seperti Baru',
-        'size' => 'FREE SIZE',
-        'price' => 480000,
-        'price_formatted' => 'Rp 480.000',
-        'specs' => ['P: 80cm', 'L: Oversized', '100% Cotton'],
-        'seller' => [
-            'name' => 'KoleksiOpa',
-            'initials' => 'KO',
-            'city' => 'Yogyakarta',
-            'verified' => true
-        ],
-        'is_sold' => false
-    ]
-];
+$activeKeyword = (string) ($filters['keyword'] ?? '');
+$activeCategory = (int) ($filters['category'] ?? 0);
+$activeSize = (string) ($filters['size'] ?? '');
+$activeCond = (string) ($filters['cond'] ?? '');
+$activeSort = (string) ($filters['sort'] ?? 'newest');
+
+$currentPage = (int) ($pagination['page'] ?? 1);
+$totalItems = (int) ($pagination['total'] ?? count($products));
+$totalPages = max(1, (int) ($pagination['total_pages'] ?? 1));
+
+$buildFilterUrl = static function (array $overrides = []) use ($activeKeyword, $activeCategory, $activeSize, $activeCond, $activeSort): string {
+    $params = [
+        'keyword'  => $activeKeyword,
+        'category' => $activeCategory > 0 ? (string) $activeCategory : '',
+        'size'     => $activeSize,
+        'cond'     => $activeCond,
+        'sort'     => $activeSort !== 'newest' ? $activeSort : '',
+    ];
+    foreach ($overrides as $k => $v) {
+        $params[$k] = $v;
+    }
+    $clean = [];
+    foreach ($params as $k => $v) {
+        if ($v !== '' && $v !== null && $v !== 0 && $v !== '0') {
+            $clean[$k] = $v;
+        }
+    }
+    $qs = http_build_query($clean);
+    return url('/') . ($qs !== '' ? '?' . $qs : '');
+};
 ?>
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="id" xml:lang="id">
@@ -247,10 +117,22 @@ $products = [
 
                 <!-- Formulir Pencarian Utama -->
                 <div class="hero-search-container">
-                    <form class="hero-search-form" id="search-form" action="" method="post">
+                    <form class="hero-search-form" id="search-form" action="<?= url('/') ?>" method="get">
+                        <?php if ($activeCategory > 0): ?>
+                            <input type="hidden" name="category" value="<?= htmlspecialchars((string) $activeCategory, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                        <?php endif; ?>
+                        <?php if ($activeSize !== ''): ?>
+                            <input type="hidden" name="size" value="<?= htmlspecialchars($activeSize, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                        <?php endif; ?>
+                        <?php if ($activeCond !== ''): ?>
+                            <input type="hidden" name="cond" value="<?= htmlspecialchars($activeCond, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                        <?php endif; ?>
+                        <?php if ($activeSort !== 'newest'): ?>
+                            <input type="hidden" name="sort" value="<?= htmlspecialchars($activeSort, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                        <?php endif; ?>
                         <div class="search-input-group">
                             <span class="material-symbols-outlined search-icon">search</span>
-                            <input class="search-input" id="main-search-input" name="keyword" type="text" placeholder="Cari nama barang, brand (cth: Carhartt, Stussy, Levi&apos;s), atau seller..." />
+                            <input class="search-input" id="main-search-input" name="keyword" type="text" value="<?= htmlspecialchars($activeKeyword, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" placeholder="Cari nama barang, kategori, atau seller..." />
                         </div>
                         <button class="btn-search-submit" type="submit">
                             <span>Cari Barang</span>
@@ -283,20 +165,21 @@ $products = [
                             <span>KATEGORI:</span>
                         </div>
                         <div class="category-chips-list" id="category-chips">
-                            <button type="button" class="category-chip chip-active">Semua</button>
-                            <button type="button" class="category-chip">Atasan</button>
-                            <button type="button" class="category-chip">Bawahan</button>
-                            <button type="button" class="category-chip">Outer</button>
-                            <button type="button" class="category-chip">Dress</button>
-                            <button type="button" class="category-chip">Sepatu</button>
-                            <button type="button" class="category-chip">Aksesori</button>
+                            <a class="category-chip<?= $activeCategory === 0 ? ' chip-active' : '' ?>" href="<?= htmlspecialchars($buildFilterUrl(['category' => '']), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">Semua</a>
+                            <?php foreach ($categories as $cat): ?>
+                                <?php $catId = (int) ($cat['id'] ?? 0); ?>
+                                <a class="category-chip<?= $activeCategory === $catId ? ' chip-active' : '' ?>"
+                                   href="<?= htmlspecialchars($buildFilterUrl(['category' => $catId]), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
+                                    <?= htmlspecialchars((string) ($cat['name'] ?? ''), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                </a>
+                            <?php endforeach; ?>
                         </div>
                     </div>
 
-                    <button type="button" class="btn-reset-filters" id="btn-reset-filters">
+                    <a class="btn-reset-filters" id="btn-reset-filters" href="<?= url('/') ?>">
                         <span class="material-symbols-outlined">restart_alt</span>
                         <span>RESET FILTER</span>
-                    </button>
+                    </a>
                 </div>
 
                 <!-- Baris Bawah: Ukuran, Kondisi, Urutan -->
@@ -305,11 +188,24 @@ $products = [
                     <div class="subfilter-item">
                         <span class="subfilter-label">UKURAN:</span>
                         <div class="subfilter-chips">
-                            <button type="button" class="size-chip" data-size="S">S</button>
-                            <button type="button" class="size-chip" data-size="M">M</button>
-                            <button type="button" class="size-chip size-active" data-size="L">L</button>
-                            <button type="button" class="size-chip" data-size="XL">XL</button>
-                            <button type="button" class="size-chip" data-size="ALL">ALL SIZE</button>
+                            <?php
+                            $sizeOptions = [
+                                'S'        => 'S',
+                                'M'        => 'M',
+                                'L'        => 'L',
+                                'XL'       => 'XL',
+                                'all_size' => 'ALL SIZE',
+                            ];
+                            foreach ($sizeOptions as $szVal => $szLabel):
+                                $isSizeActive = $activeSize === $szVal;
+                                $szTarget = $isSizeActive ? '' : $szVal;
+                            ?>
+                                <a class="size-chip<?= $isSizeActive ? ' size-active' : '' ?>"
+                                   data-size="<?= htmlspecialchars($szVal, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
+                                   href="<?= htmlspecialchars($buildFilterUrl(['size' => $szTarget]), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
+                                    <?= htmlspecialchars($szLabel, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                                </a>
+                            <?php endforeach; ?>
                         </div>
                     </div>
 
@@ -317,60 +213,70 @@ $products = [
                     <div class="subfilter-item">
                         <span class="subfilter-label">KONDISI:</span>
                         <div class="subfilter-chips">
-                            <button type="button" class="cond-chip" data-cond="mint">
-                                <span class="cond-indicator ind-mint"></span>
-                                <span>Seperti Baru</span>
-                            </button>
-                            <button type="button" class="cond-chip" data-cond="good">
-                                <span class="cond-indicator ind-good"></span>
-                                <span>Baik</span>
-                            </button>
-                            <button type="button" class="cond-chip" data-cond="minus">
-                                <span class="cond-indicator ind-minus"></span>
-                                <span>Ada Minus</span>
-                            </button>
+                            <?php
+                            $condOptions = [
+                                'mint'  => ['label' => 'Seperti Baru', 'ind' => 'ind-mint'],
+                                'good'  => ['label' => 'Baik', 'ind' => 'ind-good'],
+                                'minus' => ['label' => 'Ada Minus', 'ind' => 'ind-minus'],
+                            ];
+                            foreach ($condOptions as $cVal => $cMeta):
+                                $isCondActive = $activeCond === $cVal;
+                                $cTarget = $isCondActive ? '' : $cVal;
+                            ?>
+                                <a class="cond-chip<?= $isCondActive ? ' cond-active' : '' ?>"
+                                   data-cond="<?= htmlspecialchars($cVal, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
+                                   href="<?= htmlspecialchars($buildFilterUrl(['cond' => $cTarget]), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
+                                    <span class="cond-indicator <?= htmlspecialchars($cMeta['ind'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"></span>
+                                    <span><?= htmlspecialchars($cMeta['label'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                </a>
+                            <?php endforeach; ?>
                         </div>
                     </div>
 
                     <!-- Urutkan Sort Dropdown -->
                     <div class="sort-container">
                         <span class="subfilter-label">URUTKAN:</span>
-                        <div class="sort-select-wrapper">
+                        <form class="sort-select-wrapper" action="<?= url('/') ?>" method="get">
+                            <?php if ($activeKeyword !== ''): ?>
+                                <input type="hidden" name="keyword" value="<?= htmlspecialchars($activeKeyword, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                            <?php endif; ?>
+                            <?php if ($activeCategory > 0): ?>
+                                <input type="hidden" name="category" value="<?= htmlspecialchars((string) $activeCategory, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                            <?php endif; ?>
+                            <?php if ($activeSize !== ''): ?>
+                                <input type="hidden" name="size" value="<?= htmlspecialchars($activeSize, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                            <?php endif; ?>
+                            <?php if ($activeCond !== ''): ?>
+                                <input type="hidden" name="cond" value="<?= htmlspecialchars($activeCond, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                            <?php endif; ?>
                             <select class="sort-select" id="sort-select" name="sort">
-                                <option value="newest">Paling Baru Diunggah</option>
-                                <option value="price-low">Harga Terendah</option>
-                                <option value="price-high">Harga Tertinggi</option>
-                                <option value="popular">Paling Populer &#128293;</option>
+                                <option value="newest"<?= $activeSort === 'newest' ? ' selected="selected"' : '' ?>>Paling Baru Diunggah</option>
+                                <option value="price-low"<?= $activeSort === 'price-low' ? ' selected="selected"' : '' ?>>Harga Terendah</option>
+                                <option value="price-high"<?= $activeSort === 'price-high' ? ' selected="selected"' : '' ?>>Harga Tertinggi</option>
                             </select>
                             <span class="material-symbols-outlined sort-arrow-icon">expand_more</span>
-                        </div>
+                        </form>
                     </div>
                 </div>
             </section>
 
-            <!-- Sub-bar Status Hasil & Tombol Mock Empty State -->
+            <!-- Sub-bar Status Hasil -->
             <div class="results-subbar">
                 <div class="results-count">
                     <span class="count-square"></span>
-                    <span id="results-count-text">Menampilkan 8 dari 184 Harta Karun Terkurasi</span>
-                </div>
-                <div>
-                    <button type="button" class="btn-toggle-empty" id="btn-toggle-empty">
-                        [Tes Kondisi Kosong / Nihil]
-                    </button>
+                    <span id="results-count-text">Menampilkan <?= htmlspecialchars((string) count($products), ENT_QUOTES | ENT_XML1, 'UTF-8') ?> dari <?= htmlspecialchars((string) $totalItems, ENT_QUOTES | ENT_XML1, 'UTF-8') ?> Harta Karun Terkurasi</span>
                 </div>
             </div>
 
             <!-- Product Grid: 4 Kolom Desktop, 2 Kolom Mobile -->
-            <!-- LOOP: products -->
-            <div class="product-grid" id="product-grid">
+            <div class="product-grid<?= empty($products) ? ' is-hidden' : '' ?>" id="product-grid">
                 <?php foreach ($products as $product): ?>
                     <?php renderProductCard($product); ?>
                 <?php endforeach; ?>
             </div>
 
-            <!-- Tampilan Kosong (Empty State - disembunyikan secara default) -->
-            <div class="empty-state-view is-hidden" id="empty-state-view">
+            <!-- Tampilan Kosong (Empty State) -->
+            <div class="empty-state-view<?= !empty($products) ? ' is-hidden' : '' ?>" id="empty-state-view">
                 <div class="empty-state-content">
                     <div class="empty-state-icon-box">
                         <span class="material-symbols-outlined search-off-icon">search_off</span>
@@ -378,16 +284,12 @@ $products = [
                     <span class="empty-badge-pill">KOSONG BRO &#8226; TIDAK ADA HASIL</span>
                     <h2 class="empty-title">WADUH! BARANG TIDAK DITEMUKAN</h2>
                     <p class="empty-desc">
-                        Kata kunci atau kombinasi filtermu belum ada di lapak manapun saat ini. Coba ganti kata kunci pencarian atau reset filter untuk kembali melihat harta karun lainnya.
+                        Belum ada barang yang cocok dengan kata kunci atau kombinasi filtermu saat ini. Coba ubah kata kunci pencarian atau reset filter untuk melihat harta karun lainnya.
                     </p>
                     <div class="empty-actions">
-                        <button type="button" class="btn-empty-reset" id="btn-reset-empty">
+                        <a class="btn-empty-reset" id="btn-reset-empty" href="<?= url('/') ?>">
                             RESET SEMUA FILTER
-                        </button>
-                        <button type="button" class="btn-empty-alert" id="btn-wish-alert">
-                            <span class="material-symbols-outlined">notifications_active</span>
-                            <span>PASANG WISH-ALERT (NOTIF)</span>
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -395,22 +297,39 @@ $products = [
             <!-- Navigasi Halaman (Pagination) -->
             <nav class="pagination-nav" aria-label="Navigasi Halaman">
                 <div class="pagination-info">
-                    HALAMAN 1 DARI 16 &#8226; <span class="info-dim">TOTAL 184 HARTA KARUN</span>
+                    HALAMAN <?= htmlspecialchars((string) $currentPage, ENT_QUOTES | ENT_XML1, 'UTF-8') ?> DARI <?= htmlspecialchars((string) $totalPages, ENT_QUOTES | ENT_XML1, 'UTF-8') ?> &#8226; <span class="info-dim">TOTAL <?= htmlspecialchars((string) $totalItems, ENT_QUOTES | ENT_XML1, 'UTF-8') ?> HARTA KARUN</span>
                 </div>
                 <div class="pagination-controls">
-                    <button type="button" class="page-btn-nav" disabled="disabled">
-                        <span class="material-symbols-outlined">chevron_left</span>
-                        <span>SEBELUMNYA</span>
-                    </button>
-                    <button type="button" class="page-btn page-active">1</button>
-                    <button type="button" class="page-btn">2</button>
-                    <button type="button" class="page-btn">3</button>
-                    <span class="page-ellipsis">&#8230;</span>
-                    <button type="button" class="page-btn">16</button>
-                    <button type="button" class="page-btn-nav page-btn-next">
-                        <span>SELANJUTNYA</span>
-                        <span class="material-symbols-outlined">chevron_right</span>
-                    </button>
+                    <?php if ($currentPage > 1): ?>
+                        <a class="page-btn-nav" href="<?= htmlspecialchars($buildFilterUrl(['page' => $currentPage - 1]), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
+                            <span class="material-symbols-outlined">chevron_left</span>
+                            <span>SEBELUMNYA</span>
+                        </a>
+                    <?php else: ?>
+                        <button type="button" class="page-btn-nav" disabled="disabled">
+                            <span class="material-symbols-outlined">chevron_left</span>
+                            <span>SEBELUMNYA</span>
+                        </button>
+                    <?php endif; ?>
+
+                    <?php for ($p = 1; $p <= $totalPages; $p++): ?>
+                        <a class="page-btn<?= $p === $currentPage ? ' page-active' : '' ?>"
+                           href="<?= htmlspecialchars($buildFilterUrl(['page' => $p]), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
+                            <?= htmlspecialchars((string) $p, ENT_QUOTES | ENT_XML1, 'UTF-8') ?>
+                        </a>
+                    <?php endfor; ?>
+
+                    <?php if ($currentPage < $totalPages): ?>
+                        <a class="page-btn-nav page-btn-next" href="<?= htmlspecialchars($buildFilterUrl(['page' => $currentPage + 1]), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
+                            <span>SELANJUTNYA</span>
+                            <span class="material-symbols-outlined">chevron_right</span>
+                        </a>
+                    <?php else: ?>
+                        <button type="button" class="page-btn-nav page-btn-next" disabled="disabled">
+                            <span>SELANJUTNYA</span>
+                            <span class="material-symbols-outlined">chevron_right</span>
+                        </button>
+                    <?php endif; ?>
                 </div>
             </nav>
 

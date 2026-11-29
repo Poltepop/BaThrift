@@ -17,6 +17,8 @@ add('GET', '/logout', 'AuthController', 'logout');
 
 //Pembeli
 add('GET', '/', 'KatalogController', 'index', ['auth']);
+add('GET', '/katalog', 'KatalogController', 'index', ['auth']);
+add('GET', '/detail-barang/{id}', 'KatalogController', 'detail', ['auth']);
 add('GET', '/profil', 'UserController', 'index', ['auth']);
 add('POST', '/update-user', 'UserController', 'update', ['auth']);
 add('POST', '/delete-avatar', 'UserController', 'deleteAvatar', ['auth']);
