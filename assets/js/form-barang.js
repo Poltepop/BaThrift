@@ -127,6 +127,42 @@ document.addEventListener('DOMContentLoaded', function () {
     const addSlotBtn = document.getElementById('btn-add-photo-slot');
     const photoGrid = document.getElementById('photo-preview-grid');
     const slotCounter = document.getElementById('photo-slot-counter');
+    const selectedFiles = [];
+
+    function syncFileInput() {
+        if (!fileInput || typeof DataTransfer === 'undefined') {
+            return;
+        }
+        const dt = new DataTransfer();
+        selectedFiles.forEach(function (file) {
+            dt.items.add(file);
+        });
+        fileInput.files = dt.files;
+    }
+
+    function updateSlotTags() {
+        if (!photoGrid) {
+            return;
+        }
+        const cards = photoGrid.querySelectorAll('.photo-slot-card');
+        cards.forEach(function (card, idx) {
+            const tag = card.querySelector('.photo-slot-tag');
+            if (!tag) {
+                return;
+            }
+            tag.classList.remove('photo-tag-yellow', 'photo-tag-blue', 'photo-tag-pink');
+            if (idx === 0) {
+                tag.classList.add('photo-tag-yellow');
+                tag.textContent = 'FOTO UTAMA';
+            } else if (idx === 1) {
+                tag.classList.add('photo-tag-blue');
+                tag.textContent = 'TAG MEREK';
+            } else {
+                tag.classList.add('photo-tag-pink');
+                tag.textContent = 'DETAIL ITEM';
+            }
+        });
+    }
 
     function updateSlotCounter() {
         if (!photoGrid || !slotCounter) {
@@ -141,6 +177,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 addSlotBtn.classList.remove('is-hidden');
             }
         }
+        updateSlotTags();
     }
 
     function createPhotoCard(file, index) {
@@ -152,7 +189,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const img = document.createElement('img');
         img.alt = file.name;
-        img.src = URL.createObjectURL(file);
+        const objectUrl = URL.createObjectURL(file);
+        img.src = objectUrl;
 
         const tag = document.createElement('span');
         tag.className = 'photo-slot-tag ' + (index === 0 ? 'photo-tag-yellow' : (index === 1 ? 'photo-tag-blue' : 'photo-tag-pink'));
@@ -169,7 +207,13 @@ document.addEventListener('DOMContentLoaded', function () {
         removeBtn.appendChild(icon);
 
         removeBtn.addEventListener('click', function () {
+            const idx = selectedFiles.indexOf(file);
+            if (idx !== -1) {
+                selectedFiles.splice(idx, 1);
+            }
+            URL.revokeObjectURL(objectUrl);
             card.remove();
+            syncFileInput();
             updateSlotCounter();
         });
 
@@ -208,9 +252,11 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!file.type || file.type.indexOf('image/') !== 0) {
                 return;
             }
+            selectedFiles.push(file);
             const card = createPhotoCard(file, currentCount + i);
             photoGrid.insertBefore(card, addSlotBtn);
         });
+        syncFileInput();
         updateSlotCounter();
     }
 
@@ -234,7 +280,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
         fileInput.addEventListener('change', function () {
             if (fileInput.files) {
-                handleFiles(fileInput.files);
+                handleFiles(Array.prototype.slice.call(fileInput.files));
             }
         });
     }
