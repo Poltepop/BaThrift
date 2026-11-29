@@ -594,3 +594,299 @@ function forceCancelOrderByAdmin(int $orderId, int $adminId, string $reason): ar
     }
 }
 
+/**
+ * Mengambil jumlah pesanan pembeli per status untuk filter chips.
+ */
+function getBuyerOrderStatusCounts(int $buyerId): array {
+    global $conn;
+
+    $counts = [
+        'all'              => 0,
+        'awaiting_payment' => 0,
+        'processing'       => 0,
+        'shipped'          => 0,
+        'delivered'        => 0,
+        'completed'        => 0,
+        'disputed'         => 0,
+        'cancelled'        => 0,
+    ];
+
+    $stmt = mysqli_prepare(
+        $conn,
+        'SELECT status, COUNT(*) AS cnt FROM ' . ORDERS_TABLE . ' WHERE buyer_id = ? GROUP BY status'
+    );
+    mysqli_stmt_bind_param($stmt, 'i', $buyerId);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    while ($res && ($row = mysqli_fetch_assoc($res))) {
+        $st = (string) ($row['status'] ?? '');
+        $cnt = (int) ($row['cnt'] ?? 0);
+        if (array_key_exists($st, $counts)) {
+            $counts[$st] = $cnt;
+        }
+        $counts['all'] += $cnt;
+    }
+    mysqli_stmt_close($stmt);
+
+    return $counts;
+}
+
+/**
+ * Mengambil daftar pesanan milik buyer (atau seller yang berbelanja) beserta info toko, item pertama, dan payment terbaru.
+ */
+function getBuyerOrders(int $buyerId, string $statusFilter = 'all', string $search = ''): array {
+    global $conn;
+
+    $where = ['o.buyer_id = ?'];
+    $types = 'i';
+    $params = [$buyerId];
+
+    $allowedStatuses = ['awaiting_payment', 'processing', 'shipped', 'delivered', 'completed', 'disputed', 'cancelled'];
+    if ($statusFilter !== '' && $statusFilter !== 'all' && in_array($statusFilter, $allowedStatuses, true)) {
+        $where[] = 'o.status = ?';
+        $types .= 's';
+        $params[] = $statusFilter;
+    }
+
+    $q = trim($search);
+    if ($q !== '') {
+        $like = '%' . $q . '%';
+        $where[] = '(o.order_code LIKE ? OR s.name LIKE ? OR EXISTS (SELECT 1 FROM order_items oi2 WHERE oi2.order_id = o.id AND oi2.item_name LIKE ?))';
+        $types .= 'sss';
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    $whereSql = implode(' AND ', $where);
+
+    $sql = "SELECT
+                o.id, o.order_code, o.store_id, o.total_price, o.status, o.payment_deadline,
+                o.tracking_number, o.shipped_at, o.delivered_at, o.completed_at, o.created_at,
+                s.name AS store_name, s.slug AS store_slug,
+                (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count,
+                (SELECT oi.item_name FROM order_items oi WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_name,
+                (SELECT oi.price FROM order_items oi WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_price,
+                (SELECT it.main_photo FROM order_items oi INNER JOIN items it ON it.id = oi.item_id WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_photo,
+                (SELECT it.size FROM order_items oi INNER JOIN items it ON it.id = oi.item_id WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_size,
+                (SELECT it.item_condition FROM order_items oi INNER JOIN items it ON it.id = oi.item_id WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_condition,
+                p.id AS payment_id, p.status AS payment_status, p.admin_note AS payment_admin_note, p.sender_bank, p.transferred_at
+            FROM " . ORDERS_TABLE . " o
+            INNER JOIN stores s ON s.id = o.store_id
+            LEFT JOIN payments p ON p.id = (
+                SELECT p2.id FROM payments p2 WHERE p2.order_id = o.id ORDER BY p2.id DESC LIMIT 1
+            )
+            WHERE {$whereSql}
+            ORDER BY o.created_at DESC, o.id DESC";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    $rows = $res ? mysqli_fetch_all($res, MYSQLI_ASSOC) : [];
+    mysqli_stmt_close($stmt);
+
+    return $rows;
+}
+
+/**
+ * Mengambil detail lengkap satu pesanan milik buyer (header, daftar item, riwayat bukti transfer).
+ */
+function getBuyerOrderDetail(int $orderId, int $buyerId): ?array {
+    global $conn;
+
+    $stmt = mysqli_prepare(
+        $conn,
+        "SELECT o.*, s.name AS store_name, s.slug AS store_slug, u.phone AS seller_phone
+         FROM " . ORDERS_TABLE . " o
+         INNER JOIN stores s ON s.id = o.store_id
+         INNER JOIN users u ON u.id = s.user_id
+         WHERE o.id = ? AND o.buyer_id = ?
+         LIMIT 1"
+    );
+    mysqli_stmt_bind_param($stmt, 'ii', $orderId, $buyerId);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    $order = $res ? mysqli_fetch_assoc($res) : null;
+    mysqli_stmt_close($stmt);
+
+    if (!$order) {
+        return null;
+    }
+
+    $stmtItems = mysqli_prepare(
+        $conn,
+        "SELECT oi.*, it.main_photo, it.size, it.item_condition, it.defect_notes
+         FROM " . ORDER_ITEMS_TABLE . " oi
+         INNER JOIN items it ON it.id = oi.item_id
+         WHERE oi.order_id = ?
+         ORDER BY oi.id ASC"
+    );
+    mysqli_stmt_bind_param($stmtItems, 'i', $orderId);
+    mysqli_stmt_execute($stmtItems);
+    $itemsRes = mysqli_stmt_get_result($stmtItems);
+    $order['items'] = $itemsRes ? mysqli_fetch_all($itemsRes, MYSQLI_ASSOC) : [];
+    mysqli_stmt_close($stmtItems);
+
+    $stmtPay = mysqli_prepare(
+        $conn,
+        "SELECT * FROM payments WHERE order_id = ? ORDER BY id DESC"
+    );
+    mysqli_stmt_bind_param($stmtPay, 'i', $orderId);
+    mysqli_stmt_execute($stmtPay);
+    $payRes = mysqli_stmt_get_result($stmtPay);
+    $order['payments'] = $payRes ? mysqli_fetch_all($payRes, MYSQLI_ASSOC) : [];
+    mysqli_stmt_close($stmtPay);
+
+    return $order;
+}
+
+/**
+ * Buyer mengunggah bukti transfer ke rekening Admin -> insert ke tabel payments (status: waiting_verification).
+ */
+function uploadPaymentProof(int $orderId, int $buyerId, array $data): array {
+    global $conn;
+
+    mysqli_begin_transaction($conn);
+    try {
+        $stmtOrd = mysqli_prepare(
+            $conn,
+            'SELECT id, order_code, total_price, status, payment_deadline FROM orders WHERE id = ? AND buyer_id = ? FOR UPDATE'
+        );
+        mysqli_stmt_bind_param($stmtOrd, 'ii', $orderId, $buyerId);
+        mysqli_stmt_execute($stmtOrd);
+        $ordRes = mysqli_stmt_get_result($stmtOrd);
+        $order = $ordRes ? mysqli_fetch_assoc($ordRes) : null;
+        mysqli_stmt_close($stmtOrd);
+
+        if (!$order) {
+            throw new RuntimeException('Pesanan tidak ditemukan.');
+        }
+        if (($order['status'] ?? '') !== 'awaiting_payment') {
+            throw new RuntimeException('Pesanan ini tidak lagi dalam status menunggu pembayaran.');
+        }
+        if (strtotime((string) $order['payment_deadline']) < time()) {
+            throw new RuntimeException('Batas waktu pembayaran (24 jam) telah berakhir.');
+        }
+
+        $stmtCheckPay = mysqli_prepare(
+            $conn,
+            "SELECT id, status FROM payments WHERE order_id = ? AND status IN ('waiting_verification', 'verified') LIMIT 1"
+        );
+        mysqli_stmt_bind_param($stmtCheckPay, 'i', $orderId);
+        mysqli_stmt_execute($stmtCheckPay);
+        $payCheckRes = mysqli_stmt_get_result($stmtCheckPay);
+        $existingActivePay = $payCheckRes ? mysqli_fetch_assoc($payCheckRes) : null;
+        mysqli_stmt_close($stmtCheckPay);
+
+        if ($existingActivePay) {
+            throw new RuntimeException('Bukti pembayaran sedang menunggu verifikasi Admin atau sudah terverifikasi.');
+        }
+
+        $amount = (float) ($data['amount'] ?? 0);
+        if (abs($amount - (float) $order['total_price']) > 0.01) {
+            throw new RuntimeException('Nominal transfer harus sama persis dengan total tagihan pesanan (Rp ' . number_format((float) $order['total_price'], 0, ',', '.') . ').');
+        }
+
+        $senderBank = trim((string) ($data['sender_bank'] ?? ''));
+        $senderName = trim((string) ($data['sender_account_name'] ?? ''));
+        $proofPhoto = trim((string) ($data['proof_photo'] ?? ''));
+        $transferredAt = trim((string) ($data['transferred_at'] ?? ''));
+        if ($transferredAt === '') {
+            $transferredAt = date('Y-m-d H:i:s');
+        } else {
+            $ts = strtotime($transferredAt);
+            $transferredAt = $ts ? date('Y-m-d H:i:s', $ts) : date('Y-m-d H:i:s');
+        }
+
+        $stmtIns = mysqli_prepare(
+            $conn,
+            "INSERT INTO payments (order_id, amount, sender_bank, sender_account_name, proof_photo, transferred_at, status)
+             VALUES (?, ?, ?, ?, ?, ?, 'waiting_verification')"
+        );
+        mysqli_stmt_bind_param($stmtIns, 'idssss', $orderId, $amount, $senderBank, $senderName, $proofPhoto, $transferredAt);
+        if (!mysqli_stmt_execute($stmtIns)) {
+            throw new RuntimeException('Gagal menyimpan bukti pembayaran.');
+        }
+        mysqli_stmt_close($stmtIns);
+
+        mysqli_commit($conn);
+        return ['ok' => true, 'message' => 'Bukti transfer untuk pesanan ' . $order['order_code'] . ' berhasil dikirim dan menunggu verifikasi Admin.'];
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
+}
+
+/**
+ * Buyer mengonfirmasi paket telah diterima -> status menjadi delivered.
+ */
+function confirmOrderDeliveredByBuyer(int $orderId, int $buyerId): array {
+    global $conn;
+
+    $stmt = mysqli_prepare(
+        $conn,
+        "UPDATE orders SET status = 'delivered', delivered_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+         WHERE id = ? AND buyer_id = ? AND status = 'shipped'"
+    );
+    mysqli_stmt_bind_param($stmt, 'ii', $orderId, $buyerId);
+    mysqli_stmt_execute($stmt);
+    $affected = mysqli_stmt_affected_rows($stmt);
+    mysqli_stmt_close($stmt);
+
+    if ($affected !== 1) {
+        return ['ok' => false, 'message' => 'Konfirmasi terima barang gagal. Pastikan pesanan sedang berstatus dikirim.'];
+    }
+    return ['ok' => true, 'message' => 'Paket berhasil dikonfirmasi diterima. Admin akan memproses pencairan dana ke penjual.'];
+}
+
+/**
+ * Buyer membatalkan pesanan yang masih awaiting_payment (belum terbayar/verified).
+ */
+function cancelOrderByBuyer(int $orderId, int $buyerId, string $reason = ''): array {
+    global $conn;
+
+    mysqli_begin_transaction($conn);
+    try {
+        $stmtOrd = mysqli_prepare($conn, 'SELECT id, order_code, status FROM orders WHERE id = ? AND buyer_id = ? FOR UPDATE');
+        mysqli_stmt_bind_param($stmtOrd, 'ii', $orderId, $buyerId);
+        mysqli_stmt_execute($stmtOrd);
+        $ordRes = mysqli_stmt_get_result($stmtOrd);
+        $order = $ordRes ? mysqli_fetch_assoc($ordRes) : null;
+        mysqli_stmt_close($stmtOrd);
+
+        if (!$order) {
+            throw new RuntimeException('Pesanan tidak ditemukan.');
+        }
+        if (($order['status'] ?? '') !== 'awaiting_payment') {
+            throw new RuntimeException('Pesanan yang sudah diproses tidak dapat dibatalkan langsung oleh pembeli.');
+        }
+
+        $cancelReason = trim($reason) !== '' ? trim($reason) : 'Dibatalkan oleh pembeli sebelum verifikasi pembayaran.';
+        $stmtUpd = mysqli_prepare(
+            $conn,
+            "UPDATE orders SET status = 'cancelled', cancelled_by = 'buyer', cancel_reason = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+        );
+        mysqli_stmt_bind_param($stmtUpd, 'si', $cancelReason, $orderId);
+        mysqli_stmt_execute($stmtUpd);
+        mysqli_stmt_close($stmtUpd);
+
+        $stmtRestore = mysqli_prepare(
+            $conn,
+            "UPDATE items i INNER JOIN order_items oi ON oi.item_id = i.id
+             SET i.status = 'available', i.updated_at = CURRENT_TIMESTAMP
+             WHERE oi.order_id = ? AND i.status = 'reserved'"
+        );
+        mysqli_stmt_bind_param($stmtRestore, 'i', $orderId);
+        mysqli_stmt_execute($stmtRestore);
+        mysqli_stmt_close($stmtRestore);
+
+        mysqli_commit($conn);
+        return ['ok' => true, 'message' => 'Pesanan ' . $order['order_code'] . ' berhasil dibatalkan.'];
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
+}
+
+
