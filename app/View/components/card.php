@@ -119,9 +119,17 @@ if (!function_exists('renderProductCard')) {
                             Barang Telah Terjual
                         </button>
                     <?php else: ?>
-                        <button type="button" class="btn-add-cart" data-action="add-cart" data-title="<?= $title ?>">
-                            + Keranjang
-                        </button>
+                        <form class="add-cart-form" action="<?= htmlspecialchars(url('/keranjang/add'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" method="post">
+                            <input type="hidden" name="item_id" value="<?= $id ?>" />
+                            <button type="submit"
+                                    class="btn-add-cart"
+                                    data-action="add-cart"
+                                    data-item-id="<?= $id ?>"
+                                    data-add-url="<?= htmlspecialchars(url('/keranjang/add'), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
+                                    data-title="<?= $title ?>">
+                                + Keranjang
+                            </button>
+                        </form>
                         <button type="button" class="btn-nego" data-action="nego" data-title="<?= $title ?>" data-price="<?= $price ?>">
                             Nego
                         </button>

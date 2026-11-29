@@ -1046,6 +1046,16 @@ button {
     }
 }
 
+.add-cart-form {
+    display: flex;
+    width: 100%;
+    margin: 0;
+}
+
+.add-cart-form .btn-act-cart {
+    width: 100%;
+}
+
 .btn-act-cart {
     background-color: var(--warna-utama);
     color: var(--warna-teks);

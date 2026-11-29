@@ -416,6 +416,6 @@ $buildFilterUrl = static function (array $overrides = []) use ($activeKeyword, $
     <?php require_once __DIR__ . '/../components/footer.php'; ?>
 
     <!-- JavaScript Interaktif DOM -->
-    <script src="<?= url('/assets/js/katalog.js') ?>"></script>
+    <script src="<?= url('/assets/js/katalog.js') ?>?v=<?= filemtime(__DIR__ . '/../../../assets/js/katalog.js') ?>"></script>
 </body>
 </html>
