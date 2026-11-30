@@ -4,6 +4,8 @@ require_once __DIR__ . "/../Model/User.php";
 require_once __DIR__ . "/../Model/Store.php";
 require_once __DIR__ . "/../Model/Address.php";
 require_once __DIR__ . "/../Model/BalanceTransaction.php";
+require_once __DIR__ . "/../Model/Cart.php";
+require_once __DIR__ . "/../Model/Order.php";
 require_once __DIR__ . "/../utils/imageHelper.php";
 require_once __DIR__ . "/../utils/getInitials.php";
 require_once __DIR__ . "/../utils/formatRupiah.php";
@@ -13,6 +15,18 @@ function index(): void{
     $store = getStoreByUserId($user['id']);
     $addresses = getAddressUser($user['id']);
     $balance = $store ? getUserBalance((int) $store['id']) : ['saldo' => 0];
+    $cartItems = getCartItemsByUserId((int) $user['id']);
+    $orderCounts = getBuyerOrderStatusCounts((int) $user['id']);
+    $activeOrderCount = (int) (($orderCounts['awaiting_payment'] ?? 0) + ($orderCounts['processing'] ?? 0) + ($orderCounts['shipped'] ?? 0));
+
+    $storeItemStats = $store ? getStoreDashboardItemStats((int) $store['id']) : ['ready_count' => 0, 'sold_count' => 0];
+    $storeOrderStats = $store ? getStoreOrderStats((int) $store['id']) : ['incoming_count' => 0, 'completed_count' => 0];
+    $storeStats = [
+        ['label' => 'Barang Terjual', 'value' => (string) ($storeItemStats['sold_count'] ?? 0), 'icon' => ''],
+        ['label' => 'Pesanan Selesai', 'value' => (string) ($storeOrderStats['completed_count'] ?? 0), 'icon' => 'verified'],
+        ['label' => 'Pesanan Aktif', 'value' => (string) ($storeOrderStats['incoming_count'] ?? 0), 'icon' => ''],
+        ['label' => 'Produk Aktif', 'value' => ((int) ($storeItemStats['ready_count'] ?? 0)) . ' Drop', 'icon' => ''],
+    ];
 
     $_SESSION['user'] = $user;
     $errors = $_SESSION['errors'] ?? [];
@@ -21,12 +35,15 @@ function index(): void{
     unset($_SESSION['errors-toko']);
 
     Render('pembeli/profil-saya', [
-        'title'  => 'Profil Saya - Bathrift',
-        'user'   => $user,
-        'store' => $store,
-        'addresses' => $addresses,
-        'saldo' => $balance['saldo'] ?? 0,
-        'errors' => $errors,
+        'title'       => 'Profil Saya - Bathrift',
+        'user'        => $user,
+        'store'       => $store,
+        'addresses'   => $addresses,
+        'saldo'       => $balance['saldo'] ?? 0,
+        'cart_count'  => count($cartItems),
+        'order_count' => $activeOrderCount,
+        'store_stats' => $storeStats,
+        'errors'      => $errors,
         'errors-toko' => $errors_toko
     ]);
 }

@@ -5,16 +5,15 @@ require_once __DIR__ . '/../components/input.php';
 
 // DATA: Variabel kontrol halaman & navigasi
 $active_nav = 'akun';
-$cart_count = 3;
+$cart_count = (int) ($model['cart_count'] ?? 0);
 
 // DATA: Informasi Toko / Penjual Pengguna
 $toko = [
-    'kota_pengiriman' => 'Kebayoran Baru, Jakarta Selatan (DKI Jakarta)',
-    'stats' => [
-        ['label' => 'Barang Terjual', 'value' => '148', 'icon' => ''],
-        ['label' => 'Rating Ulasan', 'value' => '4.9', 'icon' => 'star'],
-        ['label' => 'Kecepatan Respon', 'value' => '&lt; 15 Menit', 'icon' => ''],
-        ['label' => 'Produk Aktif', 'value' => '24 Drop', 'icon' => '']
+    'stats' => $model['store_stats'] ?? [
+        ['label' => 'Barang Terjual', 'value' => '0', 'icon' => ''],
+        ['label' => 'Pesanan Selesai', 'value' => '0', 'icon' => 'verified'],
+        ['label' => 'Pesanan Aktif', 'value' => '0', 'icon' => ''],
+        ['label' => 'Produk Aktif', 'value' => '0 Drop', 'icon' => '']
     ]
 ];
 ?>
@@ -341,9 +340,9 @@ $toko = [
                                         <div class="stat-bento-card">
                                             <div class="stat-bento-label"><?= htmlspecialchars($stat['label'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></div>
                                             <div class="stat-bento-value">
-                                                <span><?= $stat['value'] ?></span>
-                                                <?php if ($stat['icon'] === 'star'): ?>
-                                                    <span class="material-symbols-outlined stat-star-icon">star</span>
+                                                <span><?= htmlspecialchars((string) $stat['value'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
+                                                <?php if (!empty($stat['icon'])): ?>
+                                                    <span class="material-symbols-outlined stat-star-icon"><?= htmlspecialchars((string) $stat['icon'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
                                                 <?php endif; ?>
                                             </div>
                                         </div>

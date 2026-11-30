@@ -4,6 +4,8 @@ require_once __DIR__ . "/../Model/User.php";
 require_once __DIR__ . "/../Model/Store.php";
 require_once __DIR__ . "/../Model/Address.php";
 require_once __DIR__ . "/../Model/BalanceTransaction.php";
+require_once __DIR__ . "/../Model/Cart.php";
+require_once __DIR__ . "/../Model/Order.php";
 require_once __DIR__ . "/../utils/getInitials.php";
 require_once __DIR__ . "/../utils/formatRupiah.php";
 require_once __DIR__ . "/../utils/splitCityProvince.php";
@@ -73,6 +75,9 @@ function index(): void {
     $store = getStoreByUserId($userId);
     $balance = $store ? getUserBalance((int) $store['id']) : ['saldo' => 0];
     $addresses = mapAddressesForView(getAddressUser($userId));
+    $cartItems = getCartItemsByUserId($userId);
+    $orderCounts = getBuyerOrderStatusCounts($userId);
+    $activeOrderCount = (int) (($orderCounts['awaiting_payment'] ?? 0) + ($orderCounts['processing'] ?? 0) + ($orderCounts['shipped'] ?? 0));
 
     $errors = $_SESSION['errors-alamat'] ?? [];
     $old = $_SESSION['old-alamat'] ?? [];
@@ -80,14 +85,16 @@ function index(): void {
     unset($_SESSION['errors-alamat'], $_SESSION['old-alamat'], $_SESSION['success-alamat']);
 
     Render('pembeli/daftar-alamat', [
-        'title'     => 'Daftar Alamat Pengiriman - BaThrift',
-        'user'      => $user,
-        'store'     => $store,
-        'saldo'     => $balance['saldo'] ?? 0,
-        'addresses' => $addresses,
-        'errors'    => $errors,
-        'old'       => $old,
-        'success'   => $success,
+        'title'       => 'Daftar Alamat Pengiriman - BaThrift',
+        'user'        => $user,
+        'store'       => $store,
+        'saldo'       => $balance['saldo'] ?? 0,
+        'addresses'   => $addresses,
+        'cart_count'  => count($cartItems),
+        'order_count' => $activeOrderCount,
+        'errors'      => $errors,
+        'old'         => $old,
+        'success'     => $success,
     ]);
 }
 

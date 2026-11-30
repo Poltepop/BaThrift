@@ -21,7 +21,6 @@ $nav_items = [
     ['key' => 'barang', 'label' => 'Barang', 'icon' => 'checkroom', 'path' => '/admin/barang'],
     ['key' => 'laporan', 'label' => 'Laporan', 'icon' => 'report', 'path' => '/admin/laporan', 'badge' => $pending_report_count],
     ['key' => 'pesanan', 'label' => 'Pesanan', 'icon' => 'receipt_long', 'path' => '/admin/pesanan'],
-    ['key' => 'log-aktivitas', 'label' => 'Log Aktivitas', 'icon' => 'history', 'path' => '/admin/log-aktivitas'],
 ];
 ?>
 <!-- Backdrop Mobile Drawer -->

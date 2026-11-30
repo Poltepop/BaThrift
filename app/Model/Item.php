@@ -458,3 +458,199 @@ function createItemReport(int $itemId, int $reporterId, string $reason): array {
         'message' => 'Laporan untuk "' . ($item['name'] ?? 'barang') . '" berhasil dikirim dan akan ditinjau oleh tim Admin BaThrift.',
     ];
 }
+
+/**
+ * Statistik barang seluruh platform untuk halaman Admin Moderasi Barang.
+ */
+function getAdminItemStats(): array {
+    global $conn;
+
+    $sql = "SELECT
+                COUNT(*) AS total_items,
+                COALESCE(SUM(CASE WHEN status = 'available' THEN 1 ELSE 0 END), 0) AS available_items,
+                COALESCE(SUM(CASE WHEN status IN ('reserved', 'sold') THEN 1 ELSE 0 END), 0) AS reserved_sold_items,
+                COALESCE(SUM(CASE WHEN status = 'taken_down' THEN 1 ELSE 0 END), 0) AS taken_down_items
+            FROM items";
+
+    $res = mysqli_query($conn, $sql);
+    $row = $res ? (mysqli_fetch_assoc($res) ?: []) : [];
+
+    return [
+        'total_items'         => (int) ($row['total_items'] ?? 0),
+        'available_items'     => (int) ($row['available_items'] ?? 0),
+        'reserved_sold_items' => (int) ($row['reserved_sold_items'] ?? 0),
+        'taken_down_items'    => (int) ($row['taken_down_items'] ?? 0),
+    ];
+}
+
+/**
+ * Mengambil daftar barang seluruh toko untuk moderasi Admin.
+ */
+function getAdminItems(array $filters = []): array {
+    global $conn;
+
+    $where = [];
+    $types = '';
+    $params = [];
+
+    $status = trim((string) ($filters['status'] ?? 'all'));
+    if (in_array($status, ['available', 'reserved', 'sold', 'taken_down'], true)) {
+        $where[] = 'i.status = ?';
+        $types .= 's';
+        $params[] = $status;
+    }
+
+    $categoryId = (int) ($filters['category_id'] ?? 0);
+    if ($categoryId > 0) {
+        $where[] = 'i.category_id = ?';
+        $types .= 'i';
+        $params[] = $categoryId;
+    }
+
+    $q = trim((string) ($filters['q'] ?? ''));
+    if ($q !== '') {
+        $like = '%' . $q . '%';
+        $where[] = '(i.name LIKE ? OR s.name LIKE ? OR c.name LIKE ?)';
+        $types .= 'sss';
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    $whereSql = !empty($where) ? 'WHERE ' . implode(' AND ', $where) : '';
+
+    $sql = "SELECT
+                i.id, i.name, i.description, i.price, i.size, i.item_condition,
+                i.defect_notes, i.main_photo, i.status, i.created_at,
+                c.name AS category_name,
+                s.id AS store_id, s.name AS store_name, s.status AS store_status,
+                (SELECT COUNT(*) FROM item_reports r WHERE r.item_id = i.id AND r.status = 'pending') AS pending_reports
+            FROM items i
+            INNER JOIN stores s ON s.id = i.store_id
+            LEFT JOIN categories c ON c.id = i.category_id
+            {$whereSql}
+            ORDER BY pending_reports DESC, FIELD(i.status, 'available', 'taken_down', 'reserved', 'sold'), i.created_at DESC, i.id DESC
+            LIMIT 250";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    if ($types !== '') {
+        mysqli_stmt_bind_param($stmt, $types, ...$params);
+    }
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    $rows = $res ? mysqli_fetch_all($res, MYSQLI_ASSOC) : [];
+    mysqli_stmt_close($stmt);
+
+    return $rows;
+}
+
+/**
+ * Admin menurunkan barang (taken_down) dengan alasan wajib dan mencatat activity_logs.
+ */
+function takedownItemByAdmin(int $itemId, int $adminId, string $reason): array {
+    global $conn;
+
+    $cleanReason = trim($reason);
+    if ($itemId <= 0) {
+        return ['ok' => false, 'message' => 'ID barang tidak valid.'];
+    }
+    if ($cleanReason === '') {
+        return ['ok' => false, 'message' => 'Alasan takedown wajib diisi.'];
+    }
+
+    mysqli_begin_transaction($conn);
+    try {
+        $stmtSel = mysqli_prepare($conn, 'SELECT id, name, status FROM items WHERE id = ? FOR UPDATE');
+        mysqli_stmt_bind_param($stmtSel, 'i', $itemId);
+        mysqli_stmt_execute($stmtSel);
+        $res = mysqli_stmt_get_result($stmtSel);
+        $item = $res ? mysqli_fetch_assoc($res) : null;
+        mysqli_stmt_close($stmtSel);
+
+        if (!$item) {
+            throw new RuntimeException('Barang tidak ditemukan.');
+        }
+        if (($item['status'] ?? '') === 'taken_down') {
+            throw new RuntimeException('Barang ini sudah berstatus taken down.');
+        }
+        if (($item['status'] ?? '') === 'sold') {
+            throw new RuntimeException('Barang yang sudah terjual tidak dapat diturunkan.');
+        }
+
+        $stmtUpd = mysqli_prepare(
+            $conn,
+            "UPDATE items SET status = 'taken_down', updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+        );
+        mysqli_stmt_bind_param($stmtUpd, 'i', $itemId);
+        mysqli_stmt_execute($stmtUpd);
+        mysqli_stmt_close($stmtUpd);
+
+        $desc = 'Takedown barang "' . ($item['name'] ?? '') . '": ' . $cleanReason;
+        $stmtLog = mysqli_prepare(
+            $conn,
+            "INSERT INTO activity_logs (admin_id, action, target_type, target_id, description)
+             VALUES (?, 'takedown_item', 'item', ?, ?)"
+        );
+        mysqli_stmt_bind_param($stmtLog, 'iis', $adminId, $itemId, $desc);
+        mysqli_stmt_execute($stmtLog);
+        mysqli_stmt_close($stmtLog);
+
+        mysqli_commit($conn);
+        return ['ok' => true, 'message' => 'Barang "' . ($item['name'] ?? '') . '" berhasil diturunkan (taken down).'];
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
+}
+
+/**
+ * Admin memulihkan barang dari status taken_down kembali ke available dan mencatat activity_logs.
+ */
+function restoreItemByAdmin(int $itemId, int $adminId): array {
+    global $conn;
+
+    if ($itemId <= 0) {
+        return ['ok' => false, 'message' => 'ID barang tidak valid.'];
+    }
+
+    mysqli_begin_transaction($conn);
+    try {
+        $stmtSel = mysqli_prepare($conn, 'SELECT id, name, status FROM items WHERE id = ? FOR UPDATE');
+        mysqli_stmt_bind_param($stmtSel, 'i', $itemId);
+        mysqli_stmt_execute($stmtSel);
+        $res = mysqli_stmt_get_result($stmtSel);
+        $item = $res ? mysqli_fetch_assoc($res) : null;
+        mysqli_stmt_close($stmtSel);
+
+        if (!$item) {
+            throw new RuntimeException('Barang tidak ditemukan.');
+        }
+        if (($item['status'] ?? '') !== 'taken_down') {
+            throw new RuntimeException('Hanya barang berstatus taken down yang dapat dipulihkan.');
+        }
+
+        $stmtUpd = mysqli_prepare(
+            $conn,
+            "UPDATE items SET status = 'available', updated_at = CURRENT_TIMESTAMP WHERE id = ?"
+        );
+        mysqli_stmt_bind_param($stmtUpd, 'i', $itemId);
+        mysqli_stmt_execute($stmtUpd);
+        mysqli_stmt_close($stmtUpd);
+
+        $desc = 'Memulihkan barang "' . ($item['name'] ?? '') . '" kembali ke katalog (available)';
+        $stmtLog = mysqli_prepare(
+            $conn,
+            "INSERT INTO activity_logs (admin_id, action, target_type, target_id, description)
+             VALUES (?, 'restore_item', 'item', ?, ?)"
+        );
+        mysqli_stmt_bind_param($stmtLog, 'iis', $adminId, $itemId, $desc);
+        mysqli_stmt_execute($stmtLog);
+        mysqli_stmt_close($stmtLog);
+
+        mysqli_commit($conn);
+        return ['ok' => true, 'message' => 'Barang "' . ($item['name'] ?? '') . '" berhasil dipulihkan ke katalog.'];
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
+}

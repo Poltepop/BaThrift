@@ -1,0 +1,436 @@
+/* ==========================================================================
+   BaThrift - Laporan Barang (Admin) Stylesheet
+   Gaya: Neo-Brutalisme Murni (Native CSS, Tanpa Tailwind)
+   ========================================================================== */
+
+.lba-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.lba-breadcrumb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-judul);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+    margin-bottom: 0.55rem;
+}
+
+.lba-breadcrumb-pill {
+    background-color: var(--warna-utama);
+    color: var(--warna-teks);
+    border: 2px solid var(--warna-border);
+    padding: 0.12rem 0.5rem;
+}
+
+.lba-page-title {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: clamp(1.75rem, 3vw, 2.3rem);
+    font-weight: 800;
+}
+
+.lba-page-subtitle {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    color: var(--warna-teks-redup);
+    max-width: 740px;
+}
+
+.lba-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    border: 3px solid var(--warna-border);
+    box-shadow: 4px 4px 0 var(--warna-border);
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.lba-alert-success { background-color: #d7f8e8; }
+.lba-alert-error { background-color: #ffdad6; color: #ba1a1a; }
+
+/* Metrics Grid + admin-metric-card support */
+.lba-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.cat-metric-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: #ffffff;
+    border: 3px solid var(--warna-border);
+    box-shadow: 4px 4px 0 var(--warna-border);
+    padding: 1rem;
+}
+
+.cat-metric-label {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+}
+
+.cat-metric-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    margin: 0.25rem 0;
+}
+
+.cat-metric-value {
+    font-family: var(--font-judul);
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+.cat-metric-unit {
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+}
+
+.cat-metric-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--warna-teks-redup);
+}
+
+.cat-metric-note.is-success { color: #0f7a3e; }
+.cat-metric-note.is-danger { color: #ba1a1a; }
+.cat-metric-note-icon { font-size: 0.95rem; }
+
+.cat-metric-icon-box {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid var(--warna-border);
+    box-shadow: 2px 2px 0 var(--warna-border);
+}
+
+.cat-metric-icon-box.tone-yellow { background-color: var(--warna-utama); }
+.cat-metric-icon-box.tone-blue { background-color: #ccdcff; }
+.cat-metric-icon-box.tone-pink { background-color: #ffb1c5; }
+.cat-metric-icon-box.tone-neutral { background-color: #eee8d7; }
+
+/* Filter Bar */
+.lba-filter-card {
+    background-color: #ffffff;
+    border: 3px solid var(--warna-border);
+    box-shadow: 4px 4px 0 var(--warna-border);
+    padding: 1rem;
+}
+
+.lba-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.lba-search-wrap {
+    flex: 1 1 280px;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: #fff9ec;
+    border: 2px solid var(--warna-border);
+    padding: 0.45rem 0.75rem;
+}
+
+.lba-search-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-isi);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.lba-select {
+    border: 2px solid var(--warna-border);
+    background-color: #ffffff;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.btn-brutal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 2.5px solid var(--warna-border);
+    box-shadow: 3px 3px 0 var(--warna-border);
+    padding: 0.5rem 0.95rem;
+    font-family: var(--font-judul);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--warna-teks);
+}
+
+.btn-brutal-yellow { background-color: var(--warna-utama); }
+.btn-brutal-white { background-color: #ffffff; }
+
+/* Table Card */
+.lba-table-card {
+    background-color: #ffffff;
+    border: 3px solid var(--warna-border);
+    box-shadow: 5px 5px 0 var(--warna-border);
+}
+
+.lba-table-head-bar {
+    padding: 0.9rem 1.15rem;
+    background-color: #f4eddd;
+    border-bottom: 3px solid var(--warna-border);
+}
+
+.lba-table-head-bar h2 {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.lba-empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--warna-teks-redup);
+}
+
+.lba-empty-state .material-symbols-outlined { font-size: 2.75rem; }
+
+.lba-table-scroll { overflow-x: auto; }
+
+.lba-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.lba-table thead th {
+    background-color: #eee8d7;
+    border-bottom: 2.5px solid var(--warna-border);
+    padding: 0.8rem 1rem;
+    font-family: var(--font-judul);
+    font-size: 0.76rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.lba-table tbody td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1.5px solid #e0dac9;
+    vertical-align: top;
+    font-size: 0.88rem;
+}
+
+.lba-table tbody tr:last-child td { border-bottom: none; }
+
+.lba-rep-id {
+    font-family: var(--font-judul);
+    font-weight: 800;
+}
+
+.lba-sub-text {
+    font-size: 0.78rem;
+    color: var(--warna-teks-redup);
+    margin-top: 0.15rem;
+}
+
+.lba-item-cell {
+    display: flex;
+    gap: 0.7rem;
+    align-items: flex-start;
+}
+
+.lba-item-thumb {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border: 2px solid var(--warna-border);
+    overflow: hidden;
+    background-color: #eee8d7;
+}
+
+.lba-item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.lba-item-name,
+.lba-reporter-name {
+    font-family: var(--font-judul);
+    font-weight: 800;
+}
+
+.lba-item-status-tag {
+    display: inline-block;
+    margin-top: 0.25rem;
+    background-color: #f4eddd;
+    border: 1.5px solid var(--warna-border);
+    padding: 0.1rem 0.4rem;
+    font-family: var(--font-judul);
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.lba-reason-text {
+    margin: 0;
+    max-width: 300px;
+    line-height: 1.4;
+}
+
+.lba-admin-note {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    background-color: #fff9ec;
+    border: 1.5px solid var(--warna-border);
+    padding: 0.25rem 0.5rem;
+}
+
+.lba-status-pill {
+    display: inline-block;
+    border: 2px solid var(--warna-border);
+    padding: 0.16rem 0.55rem;
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.lb-adm-status-pending { background-color: #ffb1c5; }
+.lb-adm-status-actioned { background-color: #d7f8e8; }
+.lb-adm-status-dismissed { background-color: #eee8d7; }
+
+.lba-done-label {
+    font-family: var(--font-judul);
+    font-size: 0.76rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+}
+
+/* Modal */
+.lba-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.lba-modal-backdrop[hidden] { display: none; }
+
+.lba-modal {
+    width: 100%;
+    max-width: 500px;
+    background-color: #ffffff;
+    border: 3px solid var(--warna-border);
+    box-shadow: 6px 6px 0 var(--warna-border);
+}
+
+.lba-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    background-color: var(--warna-utama);
+    border-bottom: 3px solid var(--warna-border);
+}
+
+.lba-modal-head h2 {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.lba-modal-close {
+    border: 2px solid var(--warna-border);
+    background-color: #ffffff;
+    font-family: var(--font-judul);
+    font-weight: 800;
+    padding: 0.2rem 0.55rem;
+    cursor: pointer;
+}
+
+.lba-modal-body {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.lba-modal-info {
+    background-color: #f4eddd;
+    border: 2px solid var(--warna-border);
+    padding: 0.65rem 0.75rem;
+    font-size: 0.86rem;
+}
+
+.lba-modal-reason {
+    margin-top: 0.3rem;
+    color: var(--warna-teks-redup);
+}
+
+.lba-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.lba-form-group label {
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.lba-form-group select,
+.lba-form-group textarea {
+    border: 2px solid var(--warna-border);
+    padding: 0.55rem 0.75rem;
+    font-family: var(--font-isi);
+    font-size: 0.9rem;
+}
+
+.lba-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    border-top: 2px solid var(--warna-border);
+    background-color: #f4eddd;
+}
+
+@media (max-width: 1024px) {
+    .lba-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 600px) {
+    .lba-metrics-grid { grid-template-columns: 1fr; }
+}

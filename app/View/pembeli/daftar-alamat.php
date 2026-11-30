@@ -3,7 +3,7 @@ echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 
 // DATA: Variabel kontrol halaman & navigasi
 $active_nav = 'akun';
-$cart_count = 3;
+$cart_count = (int) ($model['cart_count'] ?? 0);
 
 // DATA: user (dummy fallback bila belum disuplai dari controller)
 $user = $model['user'] ?? [

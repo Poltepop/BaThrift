@@ -7,7 +7,7 @@
  * @var int|null $cart_count Total items in cart (default: 3)
  */
 $active_nav = $active_nav ?? 'belanja';
-$cart_count = $cart_count ?? 3;
+$cart_count = (int) ($cart_count ?? ($model['cart_count'] ?? 0));
 ?>
 <header class="main-header">
     <!-- Pita Pengumuman Atas -->
