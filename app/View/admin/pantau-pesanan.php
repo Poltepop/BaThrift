@@ -60,6 +60,7 @@ $exportUrl = url('/admin/pesanan/export') . ($exportQuery !== '' ? '?' . $export
         <?php require __DIR__ . '/../partials/admin-topbar.php'; ?>
 
         <main class="admin-main">
+            <div class="admin-container">
             <div class="po-container">
 
                 <!-- PAGE HEADER -->
@@ -107,32 +108,43 @@ $exportUrl = url('/admin/pesanan/export') . ($exportQuery !== '' ? '?' . $export
                 <section class="po-metrics-grid" aria-label="Statistik Pesanan">
                     <?php
                     renderAdminMetricCard([
-                        'label'        => 'TOTAL PESANAN',
-                        'value'        => number_format((int) $stats['total_orders'], 0, ',', '.'),
-                        'subtext'      => 'GMV: ' . $formatRp((int) $stats['total_gmv']),
-                        'icon'         => 'receipt_long',
-                        'accent_color' => 'white',
+                        'label'     => 'TOTAL PESANAN',
+                        'value'     => number_format((int) $stats['total_orders'], 0, ',', '.'),
+                        'unit'      => 'ORDER',
+                        'note'      => 'GMV: ' . $formatRp((int) $stats['total_gmv']),
+                        'note_tone' => 'neutral',
+                        'icon'      => 'receipt_long',
+                        'icon_tone' => 'yellow',
+                        'icon_tilt' => 'cw',
                     ]);
                     renderAdminMetricCard([
-                        'label'        => 'DANA TERTAMPUNG (ESCROW)',
-                        'value'        => $formatRp((int) $stats['escrow_holding_amount']),
-                        'subtext'      => $stats['escrow_holding_count'] . ' Pesanan Berjalan',
-                        'icon'         => 'account_balance',
-                        'accent_color' => 'blue',
+                        'label'     => 'DANA TERTAMPUNG (ESCROW)',
+                        'value'     => $formatRp((int) $stats['escrow_holding_amount']),
+                        'note'      => $stats['escrow_holding_count'] . ' Pesanan Berjalan',
+                        'note_tone' => 'neutral',
+                        'icon'      => 'account_balance',
+                        'icon_tone' => 'blue',
+                        'icon_tilt' => 'ccw',
                     ]);
                     renderAdminMetricCard([
-                        'label'        => 'SELESAI BULAN INI',
-                        'value'        => number_format((int) $stats['completed_month_count'], 0, ',', '.'),
-                        'subtext'      => 'Tingkat Sukses: ' . $successRate,
-                        'icon'         => 'verified',
-                        'accent_color' => 'green',
+                        'label'     => 'SELESAI BULAN INI',
+                        'value'     => number_format((int) $stats['completed_month_count'], 0, ',', '.'),
+                        'unit'      => 'ORDER',
+                        'note'      => 'Tingkat Sukses: ' . $successRate,
+                        'note_tone' => 'success',
+                        'icon'      => 'verified',
+                        'icon_tone' => 'yellow',
+                        'icon_tilt' => 'cw',
                     ]);
                     renderAdminMetricCard([
-                        'label'        => 'DIBATALKAN / SENGKETA',
-                        'value'        => number_format((int) $stats['cancelled_disputed_count'], 0, ',', '.'),
-                        'subtext'      => 'Refund &amp; Dispute',
-                        'icon'         => 'cancel',
-                        'accent_color' => 'pink',
+                        'label'     => 'DIBATALKAN / SENGKETA',
+                        'value'     => number_format((int) $stats['cancelled_disputed_count'], 0, ',', '.'),
+                        'unit'      => 'KASUS',
+                        'note'      => 'Refund &amp; Dispute',
+                        'note_tone' => 'danger',
+                        'icon'      => 'cancel',
+                        'icon_tone' => 'pink',
+                        'icon_tilt' => 'ccw',
                     ]);
                     ?>
                 </section>
@@ -313,7 +325,7 @@ $exportUrl = url('/admin/pesanan/export') . ($exportQuery !== '' ? '?' . $export
                                                         data-bank="<?= htmlspecialchars((string) $ord['sender_bank'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
                                                         data-holder="<?= htmlspecialchars((string) $ord['sender_account_name'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
                                                         data-amount="<?= htmlspecialchars($formatRp((int) $ord['payment_amount']), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
-                                                        data-photo="<?= htmlspecialchars((string) $ord['proof_photo'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
+                                                        data-photo-url="<?= htmlspecialchars($ord['proof_photo'] !== '' ? url('/assets/img/payments/' . $ord['proof_photo']) : '', ENT_QUOTES | ENT_XML1, 'UTF-8') ?>"
                                                     >BUKTI</button>
                                                 <?php endif; ?>
 
@@ -341,6 +353,7 @@ $exportUrl = url('/admin/pesanan/export') . ($exportQuery !== '' ? '?' . $export
                     <?php endif; ?>
                 </section>
 
+            </div>
             </div>
         </main>
     </div>

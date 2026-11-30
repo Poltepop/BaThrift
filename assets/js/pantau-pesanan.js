@@ -77,10 +77,10 @@ document.addEventListener('DOMContentLoaded', function () {
             document.getElementById('proof-holder').textContent = btn.getAttribute('data-holder') || '-';
             document.getElementById('proof-amount').textContent = btn.getAttribute('data-amount') || '-';
 
-            var photo = btn.getAttribute('data-photo') || '';
+            var photoUrl = btn.getAttribute('data-photo-url') || '';
             var imgEl = document.getElementById('proof-img');
             if (imgEl) {
-                imgEl.src = photo ? '/assets/img/payments/' + photo : '';
+                imgEl.src = photoUrl;
             }
             openModal('modal-proof');
         });
