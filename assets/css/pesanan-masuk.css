@@ -1,0 +1,522 @@
+/* ==========================================================================
+   BaThrift - Pesanan Masuk (Seller Center) Stylesheet
+   Gaya: Neo-Brutalisme Murni (Native CSS, Tanpa Tailwind)
+   ========================================================================== */
+
+.pm-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: var(--warna-utama);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+    padding: 0.65rem 1rem;
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.pm-toast[hidden] {
+    display: none;
+}
+
+/* Summary Stats Grid */
+.pm-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.pm-stat-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-md);
+    padding: 0.9rem 1rem;
+}
+
+.pm-stat-pink {
+    background-color: var(--warna-pink-muda);
+}
+
+.pm-stat-yellow {
+    background-color: var(--warna-utama);
+}
+
+.pm-stat-blue {
+    background-color: var(--warna-biru);
+}
+
+.pm-stat-mint {
+    background-color: #d7f8e8;
+}
+
+.pm-stat-label {
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.pm-stat-val {
+    font-family: var(--font-judul);
+    font-size: 1.75rem;
+    font-weight: 800;
+    margin-top: 0.25rem;
+}
+
+/* Alerts */
+.pm-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-md);
+    padding: 0.8rem 1rem;
+    margin-bottom: 1.25rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.pm-alert-success {
+    background-color: #d7f8e8;
+}
+
+.pm-alert-error {
+    background-color: var(--warna-error-bg);
+    color: var(--warna-error);
+}
+
+/* Filter & Search Box */
+.pm-filter-box {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.pm-search-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+}
+
+.pm-search-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--warna-latar);
+    border: var(--border-sedang);
+    padding: 0.45rem 0.75rem;
+}
+
+.pm-search-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-isi);
+    font-size: 0.9rem;
+    color: var(--warna-teks);
+    outline: none;
+}
+
+.pm-tabs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.pm-tab-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: var(--warna-surface-container);
+    border: var(--border-sedang);
+    padding: 0.35rem 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.pm-tab-active {
+    background-color: var(--warna-utama);
+    box-shadow: var(--bayangan-sm);
+}
+
+.pm-tab-count {
+    background-color: var(--warna-kartu);
+    border: 1.5px solid var(--warna-border);
+    padding: 0.05rem 0.35rem;
+    font-size: 0.72rem;
+}
+
+/* Empty State */
+.pm-empty-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.pm-empty-icon {
+    font-size: 3rem;
+}
+
+.pm-empty-card h2 {
+    margin: 0.5rem 0 0.25rem;
+    font-family: var(--font-judul);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.pm-empty-card p {
+    margin: 0;
+    color: var(--warna-teks-redup);
+}
+
+/* Order Cards */
+.pm-orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.pm-order-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+}
+
+.pm-card-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.75rem 1rem;
+    background-color: var(--warna-surface-container);
+    border-bottom: var(--border-sedang);
+}
+
+.pm-card-top-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+}
+
+.pm-muted {
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+}
+
+.pm-order-code {
+    font-family: var(--font-judul);
+    font-weight: 800;
+}
+
+.pm-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.15rem;
+    background-color: var(--warna-kartu);
+    border: 1.5px solid var(--warna-border);
+    cursor: pointer;
+}
+
+.pm-copy-btn .material-symbols-outlined {
+    font-size: 1rem;
+}
+
+.pm-status-badge {
+    border: var(--border-sedang);
+    padding: 0.2rem 0.6rem;
+    font-family: var(--font-judul);
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.pm-tone-warning { background-color: var(--warna-utama); }
+.pm-tone-pink { background-color: var(--warna-pink-muda); }
+.pm-tone-blue { background-color: var(--warna-biru); }
+.pm-tone-mint { background-color: #d7f8e8; }
+.pm-tone-green { background-color: var(--warna-hijau); }
+.pm-tone-danger { background-color: var(--warna-error-bg); color: var(--warna-error); }
+.pm-tone-muted { background-color: var(--warna-surface-high); }
+
+.pm-card-mid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1rem;
+}
+
+.pm-item-col {
+    display: flex;
+    gap: 0.9rem;
+    align-items: center;
+}
+
+.pm-item-thumb {
+    width: 72px;
+    height: 72px;
+    flex-shrink: 0;
+    border: var(--border-sedang);
+    overflow: hidden;
+    background-color: var(--warna-surface-high);
+}
+
+.pm-item-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.pm-item-name {
+    margin: 0 0 0.25rem;
+    font-family: var(--font-judul);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.pm-item-meta {
+    font-size: 0.82rem;
+    color: var(--warna-teks-redup);
+}
+
+.pm-total-price {
+    margin-top: 0.25rem;
+    font-family: var(--font-judul);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.pm-buyer-col {
+    border-left: 2px dashed var(--warna-outline);
+    padding-left: 1rem;
+}
+
+.pm-buyer-label {
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+    margin-bottom: 0.2rem;
+}
+
+.pm-buyer-name {
+    font-size: 0.88rem;
+}
+
+.pm-buyer-address {
+    margin: 0.2rem 0 0;
+    font-size: 0.83rem;
+    color: var(--warna-teks-redup);
+    line-height: 1.4;
+}
+
+.pm-buyer-note {
+    margin-top: 0.35rem;
+    font-size: 0.8rem;
+    background-color: var(--warna-latar);
+    border: 1.5px solid var(--warna-border);
+    padding: 0.25rem 0.5rem;
+}
+
+.pm-card-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-top: var(--border-sedang);
+    background-color: var(--warna-latar-low);
+}
+
+.pm-info-pill {
+    display: inline-block;
+    border: 1.5px solid var(--warna-border);
+    padding: 0.22rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.pm-pill-warn { background-color: #fff3bf; }
+.pm-pill-ready { background-color: var(--warna-pink-muda); }
+.pm-pill-resi { background-color: var(--warna-biru); }
+
+.pm-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    align-items: center;
+}
+
+.pm-inline-form {
+    display: inline-block;
+    margin: 0;
+}
+
+/* Buttons */
+.pm-btn-primary,
+.pm-btn-outline,
+.pm-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    padding: 0.5rem 0.9rem;
+    font-family: var(--font-judul);
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.pm-btn-primary {
+    background-color: var(--warna-utama);
+    color: var(--warna-teks);
+}
+
+.pm-btn-primary:hover {
+    background-color: var(--warna-utama-hover);
+}
+
+.pm-btn-outline {
+    background-color: var(--warna-kartu);
+    color: var(--warna-teks);
+}
+
+.pm-btn-danger {
+    background-color: var(--warna-error-bg);
+    color: var(--warna-error);
+}
+
+/* Modal */
+.pm-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.pm-modal-backdrop[hidden] {
+    display: none;
+}
+
+.pm-modal {
+    width: 100%;
+    max-width: 480px;
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-2xl);
+}
+
+.pm-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    background-color: var(--warna-utama);
+    border-bottom: var(--border-tebal);
+}
+
+.pm-modal-head h2 {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.pm-modal-close {
+    border: var(--border-sedang);
+    background-color: var(--warna-kartu);
+    font-family: var(--font-judul);
+    font-weight: 800;
+    padding: 0.2rem 0.55rem;
+    cursor: pointer;
+}
+
+.pm-modal-body {
+    padding: 1rem;
+}
+
+.pm-modal-order-tag {
+    background-color: var(--warna-surface-container);
+    border: var(--border-sedang);
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.88rem;
+}
+
+.pm-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.pm-form-group label {
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.pm-form-group input {
+    border: var(--border-sedang);
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-isi);
+    font-size: 0.92rem;
+}
+
+.pm-modal-hint {
+    margin: 0.75rem 0 0;
+    font-size: 0.8rem;
+    color: var(--warna-teks-redup);
+}
+
+.pm-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    border-top: var(--border-sedang);
+    background-color: var(--warna-surface-container);
+}
+
+@media (max-width: 960px) {
+    .pm-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pm-card-mid {
+        grid-template-columns: 1fr;
+    }
+
+    .pm-buyer-col {
+        border-left: none;
+        border-top: 2px dashed var(--warna-outline);
+        padding-left: 0;
+        padding-top: 0.85rem;
+    }
+}

@@ -1,0 +1,494 @@
+/* ==========================================================================
+   BaThrift - Kelola Pengguna (Admin) Stylesheet
+   Gaya: Neo-Brutalisme Murni (Native CSS, Tanpa Tailwind)
+   ========================================================================== */
+
+.kp-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.kp-breadcrumb-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    font-family: var(--font-judul);
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+    margin-bottom: 0.55rem;
+}
+
+.kp-breadcrumb-pill {
+    background-color: var(--warna-utama);
+    color: var(--warna-teks);
+    border: 2px solid var(--warna-border);
+    padding: 0.12rem 0.5rem;
+}
+
+.kp-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+}
+
+.kp-page-title {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: clamp(1.75rem, 3vw, 2.3rem);
+    font-weight: 800;
+}
+
+.kp-page-subtitle {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    color: var(--warna-teks-redup);
+    max-width: 720px;
+}
+
+/* Alerts */
+.kp-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    border: 3px solid var(--warna-border);
+    box-shadow: 4px 4px 0 var(--warna-border);
+    padding: 0.85rem 1rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+}
+
+.kp-alert-success {
+    background-color: #d7f8e8;
+}
+
+.kp-alert-error {
+    background-color: #ffdad6;
+    color: #ba1a1a;
+}
+
+/* Metrics Grid + Support for admin-metric-card.php */
+.kp-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.cat-metric-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: #ffffff;
+    border: 3px solid var(--warna-border);
+    box-shadow: 4px 4px 0 var(--warna-border);
+    padding: 1rem;
+}
+
+.cat-metric-label {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+}
+
+.cat-metric-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    margin: 0.25rem 0;
+}
+
+.cat-metric-value {
+    font-family: var(--font-judul);
+    font-size: 1.75rem;
+    font-weight: 800;
+}
+
+.cat-metric-unit {
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+}
+
+.cat-metric-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--warna-teks-redup);
+}
+
+.cat-metric-note.is-success { color: #0f7a3e; }
+.cat-metric-note.is-danger { color: #ba1a1a; }
+
+.cat-metric-note-icon {
+    font-size: 0.95rem;
+}
+
+.cat-metric-icon-box {
+    width: 46px;
+    height: 46px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2.5px solid var(--warna-border);
+    box-shadow: 2px 2px 0 var(--warna-border);
+}
+
+.cat-metric-icon-box.tone-yellow { background-color: var(--warna-utama); }
+.cat-metric-icon-box.tone-blue { background-color: #ccdcff; }
+.cat-metric-icon-box.tone-pink { background-color: #ffb1c5; }
+.cat-metric-icon-box.tone-neutral { background-color: #eee8d7; }
+
+/* Filter Bar */
+.kp-filter-card {
+    background-color: #ffffff;
+    border: 3px solid var(--warna-border);
+    box-shadow: 4px 4px 0 var(--warna-border);
+    padding: 1rem;
+}
+
+.kp-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+}
+
+.kp-search-wrap {
+    flex: 1 1 280px;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: #fff9ec;
+    border: 2px solid var(--warna-border);
+    padding: 0.45rem 0.75rem;
+}
+
+.kp-search-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-isi);
+    font-size: 0.9rem;
+    outline: none;
+}
+
+.kp-select {
+    border: 2px solid var(--warna-border);
+    background-color: #ffffff;
+    padding: 0.5rem 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.btn-brutal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 2.5px solid var(--warna-border);
+    box-shadow: 3px 3px 0 var(--warna-border);
+    padding: 0.5rem 0.95rem;
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--warna-teks);
+}
+
+.btn-brutal-yellow { background-color: var(--warna-utama); }
+.btn-brutal-white { background-color: #ffffff; }
+
+/* Table Card */
+.kp-table-card {
+    background-color: #ffffff;
+    border: 3px solid var(--warna-border);
+    box-shadow: 5px 5px 0 var(--warna-border);
+}
+
+.kp-table-head-bar {
+    padding: 0.9rem 1.15rem;
+    background-color: #f4eddd;
+    border-bottom: 3px solid var(--warna-border);
+}
+
+.kp-table-head-bar h2 {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 1rem;
+    font-weight: 800;
+}
+
+.kp-empty-state {
+    padding: 3rem 1.5rem;
+    text-align: center;
+    color: var(--warna-teks-redup);
+}
+
+.kp-empty-state .material-symbols-outlined {
+    font-size: 2.75rem;
+}
+
+.kp-table-scroll {
+    overflow-x: auto;
+}
+
+.kp-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.kp-table thead th {
+    background-color: #eee8d7;
+    border-bottom: 2.5px solid var(--warna-border);
+    padding: 0.8rem 1rem;
+    font-family: var(--font-judul);
+    font-size: 0.76rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.kp-table tbody td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1.5px solid #e0dac9;
+    vertical-align: top;
+    font-size: 0.88rem;
+}
+
+.kp-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.kp-row-suspended {
+    background-color: #fff5f5;
+}
+
+.kp-user-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+}
+
+.kp-avatar {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--warna-utama);
+    border: 2px solid var(--warna-border);
+    box-shadow: 2px 2px 0 var(--warna-border);
+    font-family: var(--font-judul);
+    font-weight: 800;
+}
+
+.kp-user-name {
+    font-family: var(--font-judul);
+    font-weight: 800;
+    font-size: 0.94rem;
+}
+
+.kp-user-sub {
+    font-size: 0.8rem;
+    color: var(--warna-teks-redup);
+}
+
+.kp-user-joined {
+    font-size: 0.74rem;
+    color: var(--warna-teks-redup);
+    margin-top: 0.15rem;
+}
+
+.kp-contact-email {
+    font-weight: 700;
+}
+
+.kp-city-pill {
+    display: inline-block;
+    margin-top: 0.3rem;
+    background-color: #f4eddd;
+    border: 1.5px solid var(--warna-border);
+    padding: 0.1rem 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.kp-role-pill,
+.kp-status-pill {
+    display: inline-block;
+    border: 2px solid var(--warna-border);
+    padding: 0.15rem 0.5rem;
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+
+.kp-role-buyer { background-color: #ccdcff; }
+.kp-role-seller { background-color: var(--warna-utama); }
+.kp-status-active { background-color: #d7f8e8; }
+.kp-status-suspended { background-color: #ffdad6; color: #ba1a1a; }
+
+.kp-store-name {
+    margin-top: 0.3rem;
+    font-size: 0.82rem;
+}
+
+.kp-suspend-reason {
+    margin-top: 0.35rem;
+    font-size: 0.78rem;
+    color: #ba1a1a;
+    max-width: 240px;
+}
+
+.kp-inline-form {
+    display: inline-block;
+    margin: 0;
+}
+
+.kp-btn-suspend,
+.kp-btn-activate {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 2px solid var(--warna-border);
+    box-shadow: 2px 2px 0 var(--warna-border);
+    padding: 0.42rem 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.76rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.kp-btn-suspend {
+    background-color: #ffdad6;
+    color: #ba1a1a;
+}
+
+.kp-btn-activate {
+    background-color: #d7f8e8;
+    color: var(--warna-teks);
+}
+
+/* Modal */
+.kp-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 950;
+    background-color: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.kp-modal-backdrop[hidden] {
+    display: none;
+}
+
+.kp-modal {
+    width: 100%;
+    max-width: 480px;
+    background-color: #ffffff;
+    border: 3px solid var(--warna-border);
+    box-shadow: 6px 6px 0 var(--warna-border);
+}
+
+.kp-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.85rem 1rem;
+    background-color: #ffdad6;
+    border-bottom: 3px solid var(--warna-border);
+}
+
+.kp-modal-head h2 {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: 1rem;
+    font-weight: 800;
+    color: #ba1a1a;
+}
+
+.kp-modal-close {
+    border: 2px solid var(--warna-border);
+    background-color: #ffffff;
+    font-family: var(--font-judul);
+    font-weight: 800;
+    padding: 0.2rem 0.55rem;
+    cursor: pointer;
+}
+
+.kp-modal-body {
+    padding: 1rem;
+}
+
+.kp-modal-target {
+    background-color: #f4eddd;
+    border: 2px solid var(--warna-border);
+    padding: 0.55rem 0.75rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.86rem;
+}
+
+.kp-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.kp-form-group label {
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 800;
+}
+
+.kp-form-group textarea {
+    border: 2px solid var(--warna-border);
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-isi);
+    font-size: 0.9rem;
+    resize: vertical;
+}
+
+.kp-modal-note {
+    margin: 0.7rem 0 0;
+    font-size: 0.78rem;
+    color: var(--warna-teks-redup);
+}
+
+.kp-modal-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
+    border-top: 2px solid var(--warna-border);
+    background-color: #f4eddd;
+}
+
+@media (max-width: 1024px) {
+    .kp-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .kp-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}

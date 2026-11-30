@@ -289,7 +289,7 @@ $defectNotes = trim((string) ($product['defect_notes'] ?? ''));
                                 <span>AJUKAN PENAWARAN (NEGO TIPIS DENGAN PENJUAL)</span>
                             </button>
                             <div class="report-item-row">
-                                <a class="link-report-item" href="<?= url('/laporan-barang') ?>">
+                                <a class="link-report-item" href="<?= htmlspecialchars(url('/laporan-barang?item_id=' . (int) ($product['id'] ?? 0)), ENT_QUOTES | ENT_XML1, 'UTF-8') ?>">
                                     <span class="material-symbols-outlined">flag</span>
                                     <span>Laporkan Barang ini</span>
                                 </a>

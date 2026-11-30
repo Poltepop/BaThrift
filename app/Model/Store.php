@@ -220,3 +220,104 @@ function getRecentStoreOrders(int $storeId, int $limit = 5): array {
 
     return $result ? mysqli_fetch_all($result, MYSQLI_ASSOC) : [];
 }
+
+/**
+ * Statistik ringkasan pelanggan toko.
+ */
+function getStoreBuyerStats(int $storeId): array {
+    global $conn;
+
+    $sql = "SELECT
+                COUNT(*) AS total_buyers,
+                COALESCE(SUM(CASE WHEN t.order_count >= 2 THEN 1 ELSE 0 END), 0) AS repeat_buyers,
+                COALESCE(SUM(CASE WHEN t.active_count > 0 THEN 1 ELSE 0 END), 0) AS active_buyers,
+                COALESCE(SUM(t.total_spent), 0) AS total_revenue
+            FROM (
+                SELECT
+                    o.buyer_id,
+                    COUNT(*) AS order_count,
+                    SUM(CASE WHEN o.status IN ('awaiting_payment', 'processing', 'shipped') THEN 1 ELSE 0 END) AS active_count,
+                    SUM(CASE WHEN o.status IN ('processing', 'shipped', 'delivered', 'completed') THEN o.total_price ELSE 0 END) AS total_spent
+                FROM orders o
+                WHERE o.store_id = ? AND o.status <> 'cancelled'
+                GROUP BY o.buyer_id
+            ) t";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, 'i', $storeId);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $row = $result ? (mysqli_fetch_assoc($result) ?: []) : [];
+    mysqli_stmt_close($stmt);
+
+    return [
+        'total_buyers'  => (int) ($row['total_buyers'] ?? 0),
+        'repeat_buyers' => (int) ($row['repeat_buyers'] ?? 0),
+        'active_buyers' => (int) ($row['active_buyers'] ?? 0),
+        'total_revenue' => (int) round((float) ($row['total_revenue'] ?? 0)),
+    ];
+}
+
+/**
+ * Mengambil daftar pembeli unik yang pernah bertransaksi di toko penjual.
+ */
+function getStoreBuyers(int $storeId, string $search = '', string $segment = 'all'): array {
+    global $conn;
+
+    $where = ["o.store_id = ?", "o.status <> 'cancelled'"];
+    $types = 'i';
+    $params = [$storeId];
+
+    $q = trim($search);
+    if ($q !== '') {
+        $like = '%' . $q . '%';
+        $where[] = '(u.name LIKE ? OR u.username LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)';
+        $types .= 'ssss';
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    $havingSql = '';
+    if ($segment === 'repeat') {
+        $havingSql = 'HAVING COUNT(o.id) >= 2';
+    } elseif ($segment === 'active') {
+        $havingSql = "HAVING SUM(CASE WHEN o.status IN ('awaiting_payment', 'processing', 'shipped') THEN 1 ELSE 0 END) > 0";
+    }
+
+    $whereSql = implode(' AND ', $where);
+
+    $sql = "SELECT
+                u.id AS buyer_id,
+                u.name AS buyer_name,
+                u.username AS buyer_username,
+                u.email AS buyer_email,
+                COALESCE(NULLIF(u.phone, ''), MAX(o.recipient_phone)) AS buyer_phone,
+                (SELECT CONCAT(a.city, ', ', a.province) FROM addresses a WHERE a.user_id = u.id ORDER BY a.is_primary DESC, a.id DESC LIMIT 1) AS buyer_location,
+                COUNT(o.id) AS total_orders,
+                SUM(CASE WHEN o.status IN ('delivered', 'completed') THEN 1 ELSE 0 END) AS completed_orders,
+                SUM(CASE WHEN o.status IN ('awaiting_payment', 'processing', 'shipped') THEN 1 ELSE 0 END) AS active_orders,
+                COALESCE(SUM(CASE WHEN o.status IN ('processing', 'shipped', 'delivered', 'completed') THEN o.total_price ELSE 0 END), 0) AS total_spent,
+                MAX(o.created_at) AS last_order_at,
+                (SELECT o2.order_code FROM orders o2 WHERE o2.store_id = ? AND o2.buyer_id = u.id AND o2.status <> 'cancelled' ORDER BY o2.created_at DESC, o2.id DESC LIMIT 1) AS last_order_code,
+                (SELECT oi2.item_name FROM orders o3 INNER JOIN order_items oi2 ON oi2.order_id = o3.id WHERE o3.store_id = ? AND o3.buyer_id = u.id AND o3.status <> 'cancelled' ORDER BY o3.created_at DESC, o3.id DESC, oi2.id ASC LIMIT 1) AS last_item_name
+            FROM orders o
+            INNER JOIN users u ON u.id = o.buyer_id
+            WHERE {$whereSql}
+            GROUP BY u.id, u.name, u.username, u.email, u.phone
+            {$havingSql}
+            ORDER BY last_order_at DESC, total_spent DESC";
+
+    $bindTypes = 'ii' . $types;
+    $bindParams = array_merge([$storeId, $storeId], $params);
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, $bindTypes, ...$bindParams);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+    $rows = $result ? mysqli_fetch_all($result, MYSQLI_ASSOC) : [];
+    mysqli_stmt_close($stmt);
+
+    return $rows;
+}
