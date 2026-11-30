@@ -14,8 +14,7 @@ $sidebar_saldo = $saldo ?? ($model['saldo'] ?? 0);
 
 $sidebar_addresses = $addresses ?? ($model['addresses'] ?? []);
 $sidebar_address_count = $total_addresses ?? count($sidebar_addresses);
-$sidebar_order_count = $order_count ?? 3;
-$sidebar_wishlist_count = $wishlist_count ?? 14;
+$sidebar_order_count = (int) ($order_count ?? ($model['order_count'] ?? 0));
 
 $sidebar_initials = function_exists('getInitials')
     ? getInitials($sidebar_user['name'] ?? '')
@@ -108,25 +107,7 @@ $is_tips_box = ($sidebar_help['variant'] ?? 'help') === 'tips';
                 <span class="material-symbols-outlined">receipt_long</span>
                 <span>Pesanan Saya</span>
             </div>
-            <span class="menu-badge-pill menu-badge-blue"><?= htmlspecialchars((string)$sidebar_order_count, ENT_QUOTES | ENT_XML1, 'UTF-8') ?> OTW</span>
-        </a>
-
-        <!-- Menu 5: Wishlist -->
-        <a class="sidebar-menu-item<?= $active_sidebar === 'wishlist' ? ' menu-active' : '' ?>" href="<?= url('/wishlist') ?>">
-            <div class="sidebar-menu-left">
-                <span class="material-symbols-outlined">favorite</span>
-                <span>Favorit / Wishlist</span>
-            </div>
-            <span class="menu-badge-pill"><?= htmlspecialchars((string)$sidebar_wishlist_count, ENT_QUOTES | ENT_XML1, 'UTF-8') ?></span>
-        </a>
-
-        <!-- Menu 6: Keamanan -->
-        <a class="sidebar-menu-item<?= $active_sidebar === 'keamanan' ? ' menu-active' : '' ?>" href="<?= url('/keamanan') ?>">
-            <div class="sidebar-menu-left">
-                <span class="material-symbols-outlined">security</span>
-                <span>Keamanan &amp; Sandi</span>
-            </div>
-            <span class="material-symbols-outlined">verified</span>
+            <span class="menu-badge-pill menu-badge-blue"><?= htmlspecialchars((string)$sidebar_order_count, ENT_QUOTES | ENT_XML1, 'UTF-8') ?> AKTIF</span>
         </a>
 
         <!-- Tombol Keluar Akun -->

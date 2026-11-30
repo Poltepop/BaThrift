@@ -70,6 +70,11 @@ add('POST', '/admin/kategori/delete', 'CategoryController', 'delete', ['auth', '
 add('GET', '/admin/pengguna', 'AdminUserController', 'index', ['auth', 'admin']);
 add('POST', '/admin/pengguna/suspend', 'AdminUserController', 'suspend', ['auth', 'admin']);
 add('POST', '/admin/pengguna/activate', 'AdminUserController', 'activate', ['auth', 'admin']);
+add('GET', '/admin/barang', 'AdminItemController', 'index', ['auth', 'admin']);
+add('POST', '/admin/barang/takedown', 'AdminItemController', 'takedown', ['auth', 'admin']);
+add('POST', '/admin/barang/restore', 'AdminItemController', 'restore', ['auth', 'admin']);
+add('GET', '/admin/laporan', 'AdminReportController', 'index', ['auth', 'admin']);
+add('POST', '/admin/laporan/tindak', 'AdminReportController', 'tindak', ['auth', 'admin']);
 add('GET', '/admin/pesanan', 'AdminOrderController', 'index', ['auth', 'admin']);
 add('GET', '/admin/pesanan/export', 'AdminOrderController', 'exportCsv', ['auth', 'admin']);
 add('POST', '/admin/pesanan/verify-payment', 'AdminOrderController', 'verifyPayment', ['auth', 'admin']);
