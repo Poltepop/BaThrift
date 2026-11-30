@@ -38,6 +38,146 @@ function formatBuyerSize(string $size): string {
     };
 }
 
+function formatBuyerCondition(string $condition): string {
+    return match ($condition) {
+        'mint'  => 'LIKE NEW / MINT',
+        'good'  => 'KONDISI BAIK',
+        'minus' => 'ADA MINUS',
+        default => strtoupper($condition !== '' ? $condition : 'BAIK'),
+    };
+}
+
+function detail(): void {
+    $user = $_SESSION['user'] ?? [];
+    if (($user['role'] ?? '') === 'admin') {
+        redirect('/admin/pesanan');
+        exit();
+    }
+
+    $userId = (int) ($user['id'] ?? 0);
+    $orderId = (int) ($_GET['id'] ?? 0);
+    if ($orderId <= 0) {
+        $_SESSION['error-pesanan'] = 'Pesanan tidak ditemukan.';
+        redirect('/pesanan');
+        exit();
+    }
+
+    $rawOrder = getBuyerOrderDetail($orderId, $userId);
+    if (!$rawOrder) {
+        $_SESSION['error-pesanan'] = 'Pesanan tidak ditemukan atau bukan milik Anda.';
+        redirect('/pesanan');
+        exit();
+    }
+
+    $paymentConfig = getBuyerPaymentConfig();
+    $cartItems = getCartItemsByUserId($userId);
+
+    $status = (string) ($rawOrder['status'] ?? 'awaiting_payment');
+    $stInfo = mapBuyerOrderStatus($status);
+
+    $rawPayments = $rawOrder['payments'] ?? [];
+    $latestPayment = $rawPayments[0] ?? null;
+    $paymentStatus = (string) ($latestPayment['status'] ?? '');
+    $payInfo = mapBuyerPaymentStatus($paymentStatus !== '' ? $paymentStatus : null);
+
+    $deadlineTs = strtotime((string) ($rawOrder['payment_deadline'] ?? ''));
+    $isDeadlinePassed = $deadlineTs !== false && $deadlineTs < time();
+
+    $canUploadProof = $status === 'awaiting_payment'
+        && in_array($paymentStatus, ['', 'rejected'], true)
+        && !$isDeadlinePassed;
+    $canCancel = $status === 'awaiting_payment' && $paymentStatus !== 'verified';
+    $canConfirmDelivered = $status === 'shipped';
+    $canCompleteOrder = in_array($status, ['delivered', 'shipped'], true);
+
+    $items = [];
+    foreach (($rawOrder['items'] ?? []) as $it) {
+        $photoFile = (string) ($it['main_photo'] ?? '');
+        $items[] = [
+            'id'              => (int) ($it['item_id'] ?? 0),
+            'name'            => (string) ($it['item_name'] ?? 'Produk Thrift'),
+            'price'           => (int) round((float) ($it['price'] ?? 0)),
+            'size'            => formatBuyerSize((string) ($it['size'] ?? '-')),
+            'condition'       => (string) ($it['item_condition'] ?? 'good'),
+            'condition_label' => formatBuyerCondition((string) ($it['item_condition'] ?? 'good')),
+            'defect_notes'    => (string) ($it['defect_notes'] ?? ''),
+            'photo_url'       => $photoFile !== ''
+                ? url('/assets/img/items/' . $photoFile)
+                : url('/assets/img/items/default.png'),
+        ];
+    }
+
+    $payments = [];
+    foreach ($rawPayments as $pay) {
+        $pInfo = mapBuyerPaymentStatus($pay['status'] ?? null);
+        $proofFile = (string) ($pay['proof_photo'] ?? '');
+        $payments[] = [
+            'id'                  => (int) ($pay['id'] ?? 0),
+            'amount'              => (int) round((float) ($pay['amount'] ?? 0)),
+            'sender_bank'         => (string) ($pay['sender_bank'] ?? ''),
+            'sender_account_name' => (string) ($pay['sender_account_name'] ?? ''),
+            'proof_url'           => $proofFile !== '' ? url('/assets/img/payments/' . $proofFile) : '',
+            'transferred_at_fmt'  => !empty($pay['transferred_at']) ? date('d M Y • H:i', strtotime((string) $pay['transferred_at'])) . ' WIB' : '-',
+            'created_at_fmt'      => !empty($pay['created_at']) ? date('d M Y • H:i', strtotime((string) $pay['created_at'])) . ' WIB' : '-',
+            'status'              => (string) ($pay['status'] ?? ''),
+            'status_label'        => $pInfo['label'],
+            'status_class'        => $pInfo['class'],
+            'admin_note'          => (string) ($pay['admin_note'] ?? ''),
+        ];
+    }
+
+    $order = [
+        'id'                   => (int) $rawOrder['id'],
+        'order_code'           => (string) $rawOrder['order_code'],
+        'store_name'           => (string) ($rawOrder['store_name'] ?? 'Toko BaThrift'),
+        'store_slug'           => (string) ($rawOrder['store_slug'] ?? ''),
+        'seller_phone'         => (string) ($rawOrder['seller_phone'] ?? ''),
+        'recipient_name'       => (string) ($rawOrder['recipient_name'] ?? ''),
+        'recipient_phone'      => (string) ($rawOrder['recipient_phone'] ?? ''),
+        'shipping_address'     => (string) ($rawOrder['shipping_address'] ?? ''),
+        'notes'                => (string) ($rawOrder['notes'] ?? ''),
+        'total_price'          => (int) round((float) ($rawOrder['total_price'] ?? 0)),
+        'status'               => $status,
+        'status_label'         => $stInfo['label'],
+        'status_class'         => $stInfo['class'],
+        'status_icon'          => $stInfo['icon'],
+        'payment_status'       => $paymentStatus,
+        'payment_label'        => $payInfo['label'],
+        'payment_class'        => $payInfo['class'],
+        'payment_admin_note'   => (string) ($latestPayment['admin_note'] ?? ''),
+        'payment_deadline_fmt' => $deadlineTs ? date('d M Y • H:i', $deadlineTs) . ' WIB' : '-',
+        'is_deadline_passed'   => $isDeadlinePassed,
+        'tracking_number'      => (string) ($rawOrder['tracking_number'] ?? ''),
+        'cancel_reason'        => (string) ($rawOrder['cancel_reason'] ?? ''),
+        'cancelled_by'         => (string) ($rawOrder['cancelled_by'] ?? ''),
+        'dispute_reason'       => (string) ($rawOrder['dispute_reason'] ?? ''),
+        'created_at_fmt'       => !empty($rawOrder['created_at']) ? date('d M Y • H:i', strtotime((string) $rawOrder['created_at'])) . ' WIB' : '-',
+        'verified_at_fmt'      => !empty($latestPayment['verified_at']) && $paymentStatus === 'verified' ? date('d M Y • H:i', strtotime((string) $latestPayment['verified_at'])) . ' WIB' : '',
+        'shipped_at_fmt'       => !empty($rawOrder['shipped_at']) ? date('d M Y • H:i', strtotime((string) $rawOrder['shipped_at'])) . ' WIB' : '',
+        'delivered_at_fmt'     => !empty($rawOrder['delivered_at']) ? date('d M Y • H:i', strtotime((string) $rawOrder['delivered_at'])) . ' WIB' : '',
+        'completed_at_fmt'     => !empty($rawOrder['completed_at']) ? date('d M Y • H:i', strtotime((string) $rawOrder['completed_at'])) . ' WIB' : '',
+        'can_upload_proof'     => $canUploadProof,
+        'can_cancel'           => $canCancel,
+        'can_confirm_delivered'=> $canConfirmDelivered,
+        'can_complete_order'   => $canCompleteOrder,
+        'items'                => $items,
+        'payments'             => $payments,
+    ];
+
+    $flashSuccess = (string) ($_SESSION['flash-pesanan'] ?? '');
+    $flashError = (string) ($_SESSION['error-pesanan'] ?? '');
+    unset($_SESSION['flash-pesanan'], $_SESSION['error-pesanan']);
+
+    Render('pembeli/detail-pesanan', [
+        'title'         => 'Detail Pesanan ' . $order['order_code'] . ' - BaThrift',
+        'order'         => $order,
+        'adminAccounts' => $paymentConfig['admin_accounts'] ?? [],
+        'cart_count'    => count($cartItems),
+        'flashSuccess'  => $flashSuccess,
+        'flashError'    => $flashError,
+    ]);
+}
+
 function index(): void {
     $user = $_SESSION['user'] ?? [];
     if (($user['role'] ?? '') === 'admin') {
@@ -207,12 +347,45 @@ function confirmDelivered(): void {
         exit();
     }
 
-    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $user = $_SESSION['user'] ?? [];
+    if (($user['role'] ?? '') === 'admin') {
+        http_response_code(403);
+        exit('Akses ditolak.');
+    }
+
+    $userId = (int) ($user['id'] ?? 0);
     $orderId = (int) ($_POST['order_id'] ?? 0);
     $redirectTo = (string) ($_POST['redirect_to'] ?? 'list');
     $backUrl = $redirectTo === 'detail' && $orderId > 0 ? '/pesanan/detail?id=' . $orderId : '/pesanan';
 
     $res = confirmOrderDeliveredByBuyer($orderId, $userId);
+    if ($res['ok']) {
+        $_SESSION['flash-pesanan'] = $res['message'];
+    } else {
+        $_SESSION['error-pesanan'] = $res['message'];
+    }
+    redirect($backUrl);
+    exit();
+}
+
+function completeOrder(): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect('/pesanan');
+        exit();
+    }
+
+    $user = $_SESSION['user'] ?? [];
+    if (($user['role'] ?? '') === 'admin') {
+        http_response_code(403);
+        exit('Akses ditolak.');
+    }
+
+    $userId = (int) ($user['id'] ?? 0);
+    $orderId = (int) ($_POST['order_id'] ?? 0);
+    $redirectTo = (string) ($_POST['redirect_to'] ?? 'list');
+    $backUrl = $redirectTo === 'detail' && $orderId > 0 ? '/pesanan/detail?id=' . $orderId : '/pesanan';
+
+    $res = completeOrderByBuyer($orderId, $userId);
     if ($res['ok']) {
         $_SESSION['flash-pesanan'] = $res['message'];
     } else {

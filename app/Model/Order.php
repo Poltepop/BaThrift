@@ -837,7 +837,97 @@ function confirmOrderDeliveredByBuyer(int $orderId, int $buyerId): array {
     if ($affected !== 1) {
         return ['ok' => false, 'message' => 'Konfirmasi terima barang gagal. Pastikan pesanan sedang berstatus dikirim.'];
     }
-    return ['ok' => true, 'message' => 'Paket berhasil dikonfirmasi diterima. Admin akan memproses pencairan dana ke penjual.'];
+    return ['ok' => true, 'message' => 'Paket berhasil dikonfirmasi diterima. Silakan selesaikan pesanan jika barang sudah sesuai.'];
+}
+
+/**
+ * Buyer menyelesaikan pesanan (status delivered atau shipped -> completed)
+ * dan mengkreditkan saldo toko dalam satu transaksi DB atomik.
+ */
+function completeOrderByBuyer(int $orderId, int $buyerId): array {
+    global $conn;
+
+    if ($orderId <= 0 || $buyerId <= 0) {
+        return ['ok' => false, 'message' => 'Parameter pesanan tidak valid.'];
+    }
+
+    mysqli_begin_transaction($conn);
+    try {
+        $stmtOrd = mysqli_prepare(
+            $conn,
+            'SELECT id, order_code, store_id, total_price, status FROM ' . ORDERS_TABLE . ' WHERE id = ? AND buyer_id = ? FOR UPDATE'
+        );
+        mysqli_stmt_bind_param($stmtOrd, 'ii', $orderId, $buyerId);
+        mysqli_stmt_execute($stmtOrd);
+        $ordRes = mysqli_stmt_get_result($stmtOrd);
+        $order = $ordRes ? mysqli_fetch_assoc($ordRes) : null;
+        mysqli_stmt_close($stmtOrd);
+
+        if (!$order) {
+            throw new RuntimeException('Pesanan tidak ditemukan atau bukan milik Anda.');
+        }
+
+        $currentStatus = (string) ($order['status'] ?? '');
+        if ($currentStatus === 'completed') {
+            throw new RuntimeException('Pesanan ini sudah berstatus selesai.');
+        }
+        if (!in_array($currentStatus, ['delivered', 'shipped'], true)) {
+            throw new RuntimeException('Pesanan hanya dapat diselesaikan setelah dikirim atau diterima.');
+        }
+
+        $stmtCheckBal = mysqli_prepare(
+            $conn,
+            "SELECT id FROM balance_transactions WHERE order_id = ? AND type = 'sale' LIMIT 1"
+        );
+        mysqli_stmt_bind_param($stmtCheckBal, 'i', $orderId);
+        mysqli_stmt_execute($stmtCheckBal);
+        $balRes = mysqli_stmt_get_result($stmtCheckBal);
+        $existingSale = $balRes ? mysqli_fetch_assoc($balRes) : null;
+        mysqli_stmt_close($stmtCheckBal);
+
+        $stmtUpd = mysqli_prepare(
+            $conn,
+            "UPDATE " . ORDERS_TABLE . "
+             SET status = 'completed',
+                 delivered_at = COALESCE(delivered_at, CURRENT_TIMESTAMP),
+                 completed_at = CURRENT_TIMESTAMP,
+                 completed_by = ?,
+                 updated_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND buyer_id = ?"
+        );
+        mysqli_stmt_bind_param($stmtUpd, 'iii', $buyerId, $orderId, $buyerId);
+        mysqli_stmt_execute($stmtUpd);
+        if (mysqli_stmt_affected_rows($stmtUpd) !== 1) {
+            mysqli_stmt_close($stmtUpd);
+            throw new RuntimeException('Gagal memperbarui status pesanan.');
+        }
+        mysqli_stmt_close($stmtUpd);
+
+        if (!$existingSale) {
+            $storeId = (int) $order['store_id'];
+            $amount = (float) $order['total_price'];
+            $desc = 'Pendapatan penjualan pesanan ' . $order['order_code'] . ' (diselesaikan pembeli)';
+            $stmtBal = mysqli_prepare(
+                $conn,
+                "INSERT INTO balance_transactions (store_id, order_id, type, amount, description) VALUES (?, ?, 'sale', ?, ?)"
+            );
+            mysqli_stmt_bind_param($stmtBal, 'iids', $storeId, $orderId, $amount, $desc);
+            if (!mysqli_stmt_execute($stmtBal)) {
+                mysqli_stmt_close($stmtBal);
+                throw new RuntimeException('Gagal mencatat saldo penjualan toko.');
+            }
+            mysqli_stmt_close($stmtBal);
+        }
+
+        mysqli_commit($conn);
+        return [
+            'ok'      => true,
+            'message' => 'Pesanan ' . $order['order_code'] . ' selesai! Dana rekber telah diteruskan ke saldo toko penjual.',
+        ];
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
 }
 
 /**
