@@ -240,6 +240,16 @@ $tabs = [
                                         </form>
                                     <?php endif; ?>
 
+                                    <?php if ($ord['status'] === 'delivered'): ?>
+                                        <form method="post" action="<?= url('/pesanan/selesai') ?>" class="rp-inline-form">
+                                            <input type="hidden" name="order_id" value="<?= htmlspecialchars((string) $ord['id'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
+                                            <button type="submit" class="rp-btn-primary">
+                                                <span class="material-symbols-outlined">check_circle</span>
+                                                <span>SELESAIKAN PESANAN</span>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+
                                     <?php if ($ord['status'] === 'awaiting_payment' && $ord['payment_status'] !== 'verified'): ?>
                                         <form method="post" action="<?= url('/pesanan/batal') ?>" class="rp-inline-form">
                                             <input type="hidden" name="order_id" value="<?= htmlspecialchars((string) $ord['id'], ENT_QUOTES | ENT_XML1, 'UTF-8') ?>" />
