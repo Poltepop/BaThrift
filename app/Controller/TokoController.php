@@ -5,6 +5,7 @@ require_once __DIR__ . "/../Model/Item.php";
 require_once __DIR__ . "/../Model/Address.php";
 require_once __DIR__ . "/../Model/User.php";
 require_once __DIR__ . "/../Model/BalanceTransaction.php";
+require_once __DIR__ . "/../Model/Order.php";
 require_once __DIR__ . "/../utils/getInitials.php";
 require_once __DIR__ . "/../utils/formatRupiah.php";
 require_once __DIR__ . "/../utils/splitCityProvince.php";
@@ -863,4 +864,199 @@ function deleteProduk(): void {
 
     $itemId = (int) ($_POST['item_id'] ?? 0);
     handleDeleteItem($itemId, (int) $store['id']);
+}
+
+function pesananMasuk(): void {
+    $user = $_SESSION['user'] ?? [];
+    if (($user['role'] ?? '') === 'admin') {
+        redirect('/admin/pesanan');
+        exit();
+    }
+
+    $userId = (int) ($user['id'] ?? 0);
+    $userData = getUserById($userId);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $statusFilter = trim((string) ($_GET['status'] ?? 'all'));
+    $search = trim((string) ($_GET['q'] ?? ''));
+
+    $orderStats = getStoreOrderStats($storeId);
+    $rawOrders = getSellerOrders($storeId, $statusFilter, $search);
+
+    $orders = [];
+    foreach ($rawOrders as $row) {
+        $badge = mapOrderStatusBadge((string) ($row['status'] ?? 'awaiting_payment'));
+        $photoFile = (string) ($row['first_item_photo'] ?? '');
+        $photoUrl = $photoFile !== ''
+            ? url('/assets/img/items/' . $photoFile)
+            : url('/assets/img/items/default.png');
+
+        $status = (string) ($row['status'] ?? 'awaiting_payment');
+        $orders[] = [
+            'id'               => (int) $row['id'],
+            'order_code'       => (string) $row['order_code'],
+            'buyer_name'       => (string) ($row['buyer_name'] ?? 'Pembeli'),
+            'buyer_username'   => (string) ($row['buyer_username'] ?? ''),
+            'recipient_name'   => (string) ($row['recipient_name'] ?? ''),
+            'recipient_phone'  => (string) ($row['recipient_phone'] ?? ''),
+            'shipping_address' => (string) ($row['shipping_address'] ?? ''),
+            'total_price'      => (int) round((float) ($row['total_price'] ?? 0)),
+            'status'           => $status,
+            'status_label'     => $badge['label'],
+            'status_tone'      => $badge['tone'],
+            'payment_status'   => (string) ($row['payment_status'] ?? ''),
+            'tracking_number'  => (string) ($row['tracking_number'] ?? ''),
+            'notes'            => (string) ($row['notes'] ?? ''),
+            'created_at_fmt'   => !empty($row['created_at']) ? date('d M Y • H:i', strtotime((string) $row['created_at'])) . ' WIB' : '-',
+            'shipped_at_fmt'   => !empty($row['shipped_at']) ? date('d M Y • H:i', strtotime((string) $row['shipped_at'])) . ' WIB' : '',
+            'item_count'       => (int) ($row['item_count'] ?? 1),
+            'first_item_name'  => (string) ($row['first_item_name'] ?? 'Produk Thrift'),
+            'first_item_size'  => strtoupper((string) ($row['first_item_size'] ?? '-')),
+            'first_item_photo' => $photoUrl,
+            'can_ship'         => $status === 'processing',
+            'can_edit_resi'    => $status === 'shipped',
+            'can_cancel'       => $status === 'awaiting_payment',
+        ];
+    }
+
+    $flashSuccess = (string) ($_SESSION['flash-pesanan-masuk'] ?? '');
+    $flashError = (string) ($_SESSION['error-pesanan-masuk'] ?? '');
+    unset($_SESSION['flash-pesanan-masuk'], $_SESSION['error-pesanan-masuk']);
+
+    Render('penjual/pesanan-masuk', [
+        'title'        => 'Pesanan Masuk - ' . ($store['name'] ?? 'Toko') . ' | BaThrift',
+        'user'         => $userData,
+        'store'        => $store,
+        'orderStats'   => $orderStats,
+        'orders'       => $orders,
+        'statusFilter' => $statusFilter,
+        'search'       => $search,
+        'flashSuccess' => $flashSuccess,
+        'flashError'   => $flashError,
+    ]);
+}
+
+function kirimPesanan(): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect('/pesanan-masuk');
+        exit();
+    }
+
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $store = getStoreByUserId($userId);
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $orderId = (int) ($_POST['order_id'] ?? 0);
+    $trackingNumber = trim((string) ($_POST['tracking_number'] ?? ''));
+
+    $res = shipOrderBySeller($orderId, (int) $store['id'], $trackingNumber);
+    if ($res['ok']) {
+        $_SESSION['flash-pesanan-masuk'] = $res['message'];
+    } else {
+        $_SESSION['error-pesanan-masuk'] = $res['message'];
+    }
+
+    redirect('/pesanan-masuk');
+    exit();
+}
+
+function batalPesananMasuk(): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect('/pesanan-masuk');
+        exit();
+    }
+
+    $userId = (int) ($_SESSION['user']['id'] ?? 0);
+    $store = getStoreByUserId($userId);
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $orderId = (int) ($_POST['order_id'] ?? 0);
+    $reason = trim((string) ($_POST['reason'] ?? ''));
+
+    $res = cancelOrderBySeller($orderId, (int) $store['id'], $reason);
+    if ($res['ok']) {
+        $_SESSION['flash-pesanan-masuk'] = $res['message'];
+    } else {
+        $_SESSION['error-pesanan-masuk'] = $res['message'];
+    }
+
+    redirect('/pesanan-masuk');
+    exit();
+}
+
+function daftarPembeli(): void {
+    $user = $_SESSION['user'] ?? [];
+    if (($user['role'] ?? '') === 'admin') {
+        redirect('/admin/dashboard');
+        exit();
+    }
+
+    $userId = (int) ($user['id'] ?? 0);
+    $userData = getUserById($userId);
+    $store = getStoreByUserId($userId);
+
+    if ($store === null) {
+        redirect('/buka-toko');
+        exit();
+    }
+
+    $storeId = (int) $store['id'];
+    $search = trim((string) ($_GET['q'] ?? ''));
+    $segment = trim((string) ($_GET['segment'] ?? 'all'));
+    if (!in_array($segment, ['all', 'repeat', 'active'], true)) {
+        $segment = 'all';
+    }
+
+    $orderStats = getStoreOrderStats($storeId);
+    $buyerStats = getStoreBuyerStats($storeId);
+    $rawBuyers = getStoreBuyers($storeId, $search, $segment);
+
+    $buyers = [];
+    foreach ($rawBuyers as $row) {
+        $totalOrders = (int) ($row['total_orders'] ?? 0);
+        $activeOrders = (int) ($row['active_orders'] ?? 0);
+        $buyerName = (string) ($row['buyer_name'] ?? 'Pembeli');
+
+        $buyers[] = [
+            'buyer_id'         => (int) ($row['buyer_id'] ?? 0),
+            'name'             => $buyerName,
+            'initials'         => getInitials($buyerName),
+            'username'         => (string) ($row['buyer_username'] ?? ''),
+            'email'            => (string) ($row['buyer_email'] ?? ''),
+            'phone'            => (string) ($row['buyer_phone'] ?? '-'),
+            'location'         => (string) ($row['buyer_location'] ?: 'Indonesia'),
+            'total_orders'     => $totalOrders,
+            'completed_orders' => (int) ($row['completed_orders'] ?? 0),
+            'active_orders'    => $activeOrders,
+            'total_spent'      => (int) round((float) ($row['total_spent'] ?? 0)),
+            'last_order_fmt'   => !empty($row['last_order_at']) ? date('d M Y • H:i', strtotime((string) $row['last_order_at'])) . ' WIB' : '-',
+            'last_order_code'  => (string) ($row['last_order_code'] ?? '-'),
+            'last_item_name'   => (string) ($row['last_item_name'] ?? '-'),
+            'is_repeat'        => $totalOrders >= 2,
+            'has_active'       => $activeOrders > 0,
+        ];
+    }
+
+    Render('penjual/daftar-pembeli', [
+        'title'      => 'Daftar Pembeli - ' . ($store['name'] ?? 'Toko') . ' | BaThrift',
+        'user'       => $userData,
+        'store'      => $store,
+        'orderStats' => $orderStats,
+        'buyerStats' => $buyerStats,
+        'buyers'     => $buyers,
+        'search'     => $search,
+        'segment'    => $segment,
+    ]);
 }

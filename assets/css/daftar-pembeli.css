@@ -1,0 +1,342 @@
+/* ==========================================================================
+   BaThrift - Daftar Pembeli (Seller Center) Stylesheet
+   Gaya: Neo-Brutalisme Murni (Native CSS, Tanpa Tailwind)
+   ========================================================================== */
+
+.dpb-toast {
+    position: fixed;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    z-index: 950;
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: var(--warna-utama);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+    padding: 0.65rem 1rem;
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.dpb-toast[hidden] {
+    display: none;
+}
+
+/* Metric Stats Grid */
+.dpb-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.dpb-stat-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-md);
+    padding: 0.9rem 1rem;
+}
+
+.dpb-stat-yellow { background-color: var(--warna-utama); }
+.dpb-stat-pink { background-color: var(--warna-pink-muda); }
+.dpb-stat-blue { background-color: var(--warna-biru); }
+.dpb-stat-mint { background-color: #d7f8e8; }
+
+.dpb-stat-label {
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+}
+
+.dpb-stat-val {
+    font-family: var(--font-judul);
+    font-size: 1.7rem;
+    font-weight: 800;
+    margin-top: 0.25rem;
+}
+
+.dpb-stat-money {
+    font-size: 1.3rem;
+}
+
+/* Filter & Search */
+.dpb-filter-box {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.dpb-search-row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+}
+
+.dpb-search-input-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background-color: var(--warna-latar);
+    border: var(--border-sedang);
+    padding: 0.45rem 0.75rem;
+}
+
+.dpb-search-input-wrap input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: var(--font-isi);
+    font-size: 0.9rem;
+    color: var(--warna-teks);
+    outline: none;
+}
+
+.dpb-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--warna-utama);
+    color: var(--warna-teks);
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    padding: 0.5rem 1rem;
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.dpb-btn-primary:hover {
+    background-color: var(--warna-utama-hover);
+}
+
+.dpb-tabs-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+}
+
+.dpb-tab-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background-color: var(--warna-surface-container);
+    border: var(--border-sedang);
+    padding: 0.35rem 0.75rem;
+    font-family: var(--font-judul);
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.dpb-tab-active {
+    background-color: var(--warna-utama);
+    box-shadow: var(--bayangan-sm);
+}
+
+.dpb-tab-count {
+    background-color: var(--warna-kartu);
+    border: 1.5px solid var(--warna-border);
+    padding: 0.05rem 0.35rem;
+    font-size: 0.72rem;
+}
+
+/* Empty State */
+.dpb-empty-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+    padding: 3rem 1.5rem;
+    text-align: center;
+}
+
+.dpb-empty-icon {
+    font-size: 3rem;
+}
+
+.dpb-empty-card h2 {
+    margin: 0.5rem 0 0.25rem;
+    font-family: var(--font-judul);
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+.dpb-empty-card p {
+    margin: 0;
+    color: var(--warna-teks-redup);
+}
+
+/* Table Card */
+.dpb-table-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-tebal);
+    box-shadow: var(--bayangan-lg);
+}
+
+.dpb-table-scroll {
+    overflow-x: auto;
+}
+
+.dpb-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.dpb-table thead th {
+    background-color: var(--warna-surface-container);
+    border-bottom: var(--border-tebal);
+    padding: 0.85rem 1rem;
+    font-family: var(--font-judul);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+
+.dpb-table tbody td {
+    padding: 0.9rem 1rem;
+    border-bottom: 1.5px solid var(--warna-surface-highest);
+    vertical-align: top;
+    font-size: 0.88rem;
+}
+
+.dpb-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.dpb-table tbody tr:hover {
+    background-color: var(--warna-latar);
+}
+
+.dpb-user-cell {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.dpb-avatar {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--warna-utama);
+    border: var(--border-sedang);
+    box-shadow: var(--bayangan-sm);
+    font-family: var(--font-judul);
+    font-weight: 800;
+    font-size: 0.9rem;
+}
+
+.dpb-user-name {
+    font-family: var(--font-judul);
+    font-weight: 800;
+    font-size: 0.95rem;
+}
+
+.dpb-user-handle {
+    font-size: 0.8rem;
+    color: var(--warna-teks-redup);
+}
+
+.dpb-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.3rem;
+}
+
+.dpb-badge {
+    border: 1.5px solid var(--warna-border);
+    padding: 0.1rem 0.4rem;
+    font-family: var(--font-judul);
+    font-size: 0.68rem;
+    font-weight: 800;
+}
+
+.dpb-badge-pink { background-color: var(--warna-pink-muda); }
+.dpb-badge-blue { background-color: var(--warna-biru); }
+
+.dpb-contact-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 700;
+}
+
+.dpb-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.12rem;
+    background-color: var(--warna-kartu);
+    border: 1.5px solid var(--warna-border);
+    cursor: pointer;
+}
+
+.dpb-copy-btn .material-symbols-outlined {
+    font-size: 0.95rem;
+}
+
+.dpb-sub-text {
+    font-size: 0.78rem;
+    color: var(--warna-teks-redup);
+    margin-top: 0.15rem;
+}
+
+.dpb-loc-pill {
+    display: inline-block;
+    margin-top: 0.35rem;
+    background-color: var(--warna-surface-high);
+    border: 1.5px solid var(--warna-border);
+    padding: 0.12rem 0.45rem;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.dpb-order-stat-main {
+    font-size: 0.95rem;
+}
+
+.dpb-order-link {
+    display: inline-block;
+    font-family: var(--font-judul);
+    font-size: 0.82rem;
+    font-weight: 800;
+    background-color: var(--warna-utama);
+    border: 1.5px solid var(--warna-border);
+    padding: 0.12rem 0.45rem;
+}
+
+.dpb-order-link:hover {
+    background-color: var(--warna-utama-hover);
+}
+
+.dpb-last-item {
+    margin-top: 0.25rem;
+    font-weight: 700;
+    font-size: 0.84rem;
+}
+
+.dpb-spent-cell {
+    font-family: var(--font-judul);
+    font-size: 0.98rem;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+@media (max-width: 960px) {
+    .dpb-stats-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

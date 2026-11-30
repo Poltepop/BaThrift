@@ -1,0 +1,323 @@
+/* ==========================================================================
+   BaThrift - Laporan Barang (Pembeli) Stylesheet
+   Gaya: Neo-Brutalisme Murni (Native CSS, Tanpa Tailwind)
+   ========================================================================== */
+
+.lb-main {
+    width: 100%;
+    min-height: calc(100vh - 80px);
+    background-color: var(--warna-latar);
+    padding: 2rem 0 4rem;
+}
+
+.lb-wrapper {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+}
+
+.lb-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-judul);
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--warna-teks-redup);
+    margin-bottom: 1rem;
+}
+
+.lb-breadcrumb a {
+    color: var(--warna-teks-redup);
+    text-decoration: underline;
+}
+
+.lb-breadcrumb-current {
+    background-color: var(--warna-error-bg);
+    color: var(--warna-error);
+    border: var(--border-tipis);
+    padding: 0.15rem 0.5rem;
+}
+
+.lb-header-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+    border-bottom: var(--border-tebal);
+    margin-bottom: 1.5rem;
+}
+
+.lb-tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--warna-error-bg);
+    color: var(--warna-error);
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-sm);
+    padding: 0.22rem 0.65rem;
+    font-family: var(--font-judul);
+    font-size: 0.75rem;
+    font-weight: 800;
+    margin-bottom: 0.5rem;
+}
+
+.lb-title {
+    margin: 0;
+    font-family: var(--font-judul);
+    font-size: clamp(1.65rem, 3vw, 2.25rem);
+    font-weight: 800;
+}
+
+.lb-subtitle {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    color: var(--warna-teks-redup);
+}
+
+.lb-btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background-color: var(--warna-kartu);
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-md);
+    padding: 0.55rem 1rem;
+    font-family: var(--font-judul);
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--warna-teks);
+    text-decoration: none;
+}
+
+.lb-alert {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-md);
+    padding: 0.9rem 1rem;
+    margin-bottom: 1.5rem;
+    font-size: 0.92rem;
+}
+
+.lb-alert-success {
+    background-color: #d7f8e8;
+}
+
+.lb-alert-error {
+    background-color: var(--warna-error-bg);
+    color: var(--warna-error);
+    font-weight: 700;
+}
+
+/* Layout */
+.lb-layout {
+    display: grid;
+    grid-template-columns: 320px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.lb-item-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-lg);
+}
+
+.lb-item-head {
+    background-color: var(--warna-utama);
+    border-bottom: var(--border-tipis);
+    padding: 0.65rem 0.9rem;
+    font-family: var(--font-judul);
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.lb-item-photo {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border-bottom: var(--border-tipis);
+    background-color: var(--warna-surface-high);
+    overflow: hidden;
+}
+
+.lb-item-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.lb-item-body {
+    padding: 1rem;
+}
+
+.lb-item-cat {
+    font-family: var(--font-judul);
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: var(--warna-teks-redup);
+}
+
+.lb-item-title {
+    margin: 0.25rem 0 0.45rem;
+    font-family: var(--font-judul);
+    font-size: 1.05rem;
+    font-weight: 800;
+}
+
+.lb-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.88rem;
+    margin-bottom: 0.75rem;
+}
+
+.lb-store-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background-color: var(--warna-surface-container);
+    border: var(--border-tipis);
+    padding: 0.25rem 0.6rem;
+    font-family: var(--font-judul);
+    font-size: 0.76rem;
+    font-weight: 800;
+}
+
+/* Form Card */
+.lb-form-card {
+    background-color: var(--warna-kartu);
+    border: var(--border-kartu);
+    box-shadow: var(--bayangan-xl);
+    padding: 1.5rem;
+}
+
+.lb-owner-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    background-color: var(--warna-aksen-biru);
+    border: var(--border-tipis);
+    padding: 1rem;
+}
+
+.lb-owner-notice p {
+    margin: 0.25rem 0 0;
+    font-size: 0.88rem;
+}
+
+.lb-form-section {
+    margin-bottom: 1.35rem;
+}
+
+.lb-label-title {
+    display: block;
+    font-family: var(--font-judul);
+    font-size: 0.86rem;
+    font-weight: 800;
+    margin-bottom: 0.65rem;
+}
+
+.lb-radio-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.lb-radio-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    background-color: var(--warna-surface-container);
+    border: var(--border-tipis);
+    padding: 0.75rem 0.9rem;
+    cursor: pointer;
+}
+
+.lb-radio-card:hover {
+    background-color: var(--warna-utama-muda);
+}
+
+.lb-radio-card input {
+    margin-top: 0.2rem;
+}
+
+.lb-radio-title {
+    font-family: var(--font-judul);
+    font-size: 0.88rem;
+    font-weight: 800;
+}
+
+.lb-radio-desc {
+    font-size: 0.8rem;
+    color: var(--warna-teks-redup);
+}
+
+#lb-reason-input {
+    width: 100%;
+    border: var(--border-tipis);
+    padding: 0.75rem;
+    font-family: var(--font-isi);
+    font-size: 0.92rem;
+    resize: vertical;
+}
+
+.lb-char-row {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    color: var(--warna-teks-redup);
+}
+
+.lb-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    padding-top: 0.75rem;
+    border-top: var(--border-tipis);
+}
+
+.lb-btn-cancel,
+.lb-btn-submit {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: var(--border-tipis);
+    box-shadow: var(--bayangan-md);
+    padding: 0.65rem 1.15rem;
+    font-family: var(--font-judul);
+    font-size: 0.84rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.lb-btn-cancel {
+    background-color: var(--warna-kartu);
+    color: var(--warna-teks);
+}
+
+.lb-btn-submit {
+    background-color: var(--warna-error-bg);
+    color: var(--warna-error);
+}
+
+.lb-btn-submit:hover {
+    background-color: var(--warna-error);
+    color: #ffffff;
+}
+
+@media (max-width: 820px) {
+    .lb-layout {
+        grid-template-columns: 1fr;
+    }
+}

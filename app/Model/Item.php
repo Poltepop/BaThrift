@@ -389,3 +389,72 @@ function getPublicItemDetail(int $itemId): ?array {
 
     return mysqli_fetch_assoc($result) ?: null;
 }
+
+/**
+ * Mencatat laporan barang bermasalah ke tabel item_reports.
+ */
+function createItemReport(int $itemId, int $reporterId, string $reason): array {
+    global $conn;
+
+    $cleanReason = trim($reason);
+    if ($itemId <= 0 || $reporterId <= 0) {
+        return ['ok' => false, 'message' => 'Data barang atau pelapor tidak valid.'];
+    }
+    if ($cleanReason === '' || mb_strlen($cleanReason, 'UTF-8') < 10) {
+        return ['ok' => false, 'message' => 'Alasan laporan wajib diisi minimal 10 karakter.'];
+    }
+    if (mb_strlen($cleanReason, 'UTF-8') > 1500) {
+        $cleanReason = mb_substr($cleanReason, 0, 1500, 'UTF-8');
+    }
+
+    $stmtItem = mysqli_prepare(
+        $conn,
+        "SELECT i.id, i.name, i.status, s.user_id AS seller_user_id
+         FROM items i
+         INNER JOIN stores s ON s.id = i.store_id
+         WHERE i.id = ? AND i.status <> 'taken_down'
+         LIMIT 1"
+    );
+    mysqli_stmt_bind_param($stmtItem, 'i', $itemId);
+    mysqli_stmt_execute($stmtItem);
+    $itemRes = mysqli_stmt_get_result($stmtItem);
+    $item = $itemRes ? mysqli_fetch_assoc($itemRes) : null;
+    mysqli_stmt_close($stmtItem);
+
+    if (!$item) {
+        return ['ok' => false, 'message' => 'Barang tidak ditemukan atau sudah diturunkan.'];
+    }
+    if ((int) ($item['seller_user_id'] ?? 0) === $reporterId) {
+        return ['ok' => false, 'message' => 'Anda tidak dapat melaporkan barang milik toko sendiri.'];
+    }
+
+    $stmtDup = mysqli_prepare(
+        $conn,
+        "SELECT id FROM item_reports WHERE item_id = ? AND reporter_id = ? AND status = 'pending' LIMIT 1"
+    );
+    mysqli_stmt_bind_param($stmtDup, 'ii', $itemId, $reporterId);
+    mysqli_stmt_execute($stmtDup);
+    $dupRes = mysqli_stmt_get_result($stmtDup);
+    $existing = $dupRes ? mysqli_fetch_assoc($dupRes) : null;
+    mysqli_stmt_close($stmtDup);
+
+    if ($existing) {
+        return ['ok' => false, 'message' => 'Anda sudah mengirim laporan untuk barang ini dan sedang menunggu peninjauan Admin.'];
+    }
+
+    $stmtIns = mysqli_prepare(
+        $conn,
+        "INSERT INTO item_reports (item_id, reporter_id, reason, status) VALUES (?, ?, ?, 'pending')"
+    );
+    mysqli_stmt_bind_param($stmtIns, 'iis', $itemId, $reporterId, $cleanReason);
+    if (!mysqli_stmt_execute($stmtIns)) {
+        mysqli_stmt_close($stmtIns);
+        return ['ok' => false, 'message' => 'Gagal menyimpan laporan barang. Silakan coba lagi.'];
+    }
+    mysqli_stmt_close($stmtIns);
+
+    return [
+        'ok'      => true,
+        'message' => 'Laporan untuk "' . ($item['name'] ?? 'barang') . '" berhasil dikirim dan akan ditinjau oleh tim Admin BaThrift.',
+    ];
+}

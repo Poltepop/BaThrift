@@ -67,13 +67,6 @@ $is_store_verified = ($sidebar_store['status'] ?? '') === 'active';
                     <span>Daftar Pembeli</span>
                 </div>
             </a>
-
-            <a class="seller-nav-item<?= $active_seller_menu === 'pengaturan-toko' ? ' seller-nav-active' : '' ?>" href="<?= url('/profil') ?>">
-                <div class="seller-nav-left">
-                    <span class="material-symbols-outlined">settings</span>
-                    <span>Pengaturan Toko</span>
-                </div>
-            </a>
         </nav>
     </div>
 

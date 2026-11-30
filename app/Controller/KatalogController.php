@@ -230,3 +230,122 @@ function detail(string $id): void {
         'cart_count' => getUserCartCount($userId),
     ]);
 }
+
+function laporanBarang(): void {
+    $user = $_SESSION['user'] ?? [];
+    if (($user['role'] ?? '') === 'admin') {
+        redirect('/admin/dashboard');
+        exit();
+    }
+
+    $userId = (int) ($user['id'] ?? 0);
+    $itemId = (int) ($_GET['item_id'] ?? 0);
+    if ($itemId <= 0) {
+        redirect('/katalog');
+        exit();
+    }
+
+    $row = getPublicItemDetail($itemId);
+    if (!$row) {
+        http_response_code(404);
+        echo '404 - Barang tidak ditemukan atau sudah diturunkan';
+        exit();
+    }
+
+    $mainPhoto = (string) ($row['main_photo'] ?? '');
+    $photoUrl = $mainPhoto !== ''
+        ? url('/assets/img/items/' . $mainPhoto)
+        : url('/assets/img/items/default.png');
+    $price = (int) round((float) ($row['price'] ?? 0));
+
+    $product = [
+        'id'              => (int) $row['id'],
+        'title'           => (string) ($row['name'] ?? 'Barang Thrift'),
+        'category_name'   => (string) ($row['category_name'] ?? 'Lainnya'),
+        'size'            => formatItemSizeLabel((string) ($row['size'] ?? '')),
+        'price_formatted' => 'Rp ' . number_format($price, 0, ',', '.'),
+        'photo_url'       => $photoUrl,
+        'store_name'      => (string) ($row['store_name'] ?? 'Toko BaThrift'),
+        'is_owner'        => (int) ($row['seller_user_id'] ?? 0) === $userId,
+    ];
+
+    $flashSuccess = (string) ($_SESSION['flash-laporan-barang'] ?? '');
+    $flashError = (string) ($_SESSION['error-laporan-barang'] ?? '');
+    $oldCategory = (string) ($_SESSION['old-laporan-category'] ?? '');
+    $oldReason = (string) ($_SESSION['old-laporan-reason'] ?? '');
+    unset(
+        $_SESSION['flash-laporan-barang'],
+        $_SESSION['error-laporan-barang'],
+        $_SESSION['old-laporan-category'],
+        $_SESSION['old-laporan-reason']
+    );
+
+    Render('pembeli/laporan-barang', [
+        'title'        => 'Laporkan Barang - ' . $product['title'] . ' | BaThrift',
+        'product'      => $product,
+        'cart_count'   => getUserCartCount($userId),
+        'flashSuccess' => $flashSuccess,
+        'flashError'   => $flashError,
+        'oldCategory'  => $oldCategory,
+        'oldReason'    => $oldReason,
+    ]);
+}
+
+function storeLaporanBarang(): void {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        redirect('/katalog');
+        exit();
+    }
+
+    $user = $_SESSION['user'] ?? [];
+    if (($user['role'] ?? '') === 'admin') {
+        http_response_code(403);
+        exit('Akses ditolak.');
+    }
+
+    $userId = (int) ($user['id'] ?? 0);
+    $itemId = (int) ($_POST['item_id'] ?? 0);
+    $category = trim((string) ($_POST['report_category'] ?? ''));
+    $detail = trim((string) ($_POST['reason'] ?? ''));
+
+    if ($itemId <= 0) {
+        redirect('/katalog');
+        exit();
+    }
+
+    $allowedCategories = [
+        'Barang Palsu / KW',
+        'Foto & Deskripsi Tidak Sesuai',
+        'Barang Terlarang / Ilegal',
+        'Indikasi Penipuan',
+        'Lainnya',
+    ];
+    if (!in_array($category, $allowedCategories, true)) {
+        $_SESSION['error-laporan-barang'] = 'Pilih kategori pelanggaran yang valid.';
+        $_SESSION['old-laporan-category'] = $category;
+        $_SESSION['old-laporan-reason'] = $detail;
+        redirect('/laporan-barang?item_id=' . $itemId);
+        exit();
+    }
+
+    $fullReason = '[' . $category . '] ' . $detail;
+    if (mb_strlen($detail, 'UTF-8') < 10) {
+        $_SESSION['error-laporan-barang'] = 'Detail alasan laporan wajib diisi minimal 10 karakter.';
+        $_SESSION['old-laporan-category'] = $category;
+        $_SESSION['old-laporan-reason'] = $detail;
+        redirect('/laporan-barang?item_id=' . $itemId);
+        exit();
+    }
+
+    $res = createItemReport($itemId, $userId, $fullReason);
+    if ($res['ok']) {
+        $_SESSION['flash-laporan-barang'] = $res['message'];
+    } else {
+        $_SESSION['error-laporan-barang'] = $res['message'];
+        $_SESSION['old-laporan-category'] = $category;
+        $_SESSION['old-laporan-reason'] = $detail;
+    }
+
+    redirect('/laporan-barang?item_id=' . $itemId);
+    exit();
+}

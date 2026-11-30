@@ -979,4 +979,190 @@ function cancelOrderByBuyer(int $orderId, int $buyerId, string $reason = ''): ar
     }
 }
 
+/**
+ * Mengambil daftar pesanan masuk untuk toko penjual tertentu.
+ */
+function getSellerOrders(int $storeId, string $statusFilter = 'all', string $search = ''): array {
+    global $conn;
+
+    $where = ['o.store_id = ?'];
+    $types = 'i';
+    $params = [$storeId];
+
+    $allowedStatuses = ['awaiting_payment', 'processing', 'shipped', 'delivered', 'completed', 'disputed', 'cancelled'];
+    if ($statusFilter !== '' && $statusFilter !== 'all' && in_array($statusFilter, $allowedStatuses, true)) {
+        $where[] = 'o.status = ?';
+        $types .= 's';
+        $params[] = $statusFilter;
+    }
+
+    $q = trim($search);
+    if ($q !== '') {
+        $like = '%' . $q . '%';
+        $where[] = '(o.order_code LIKE ? OR o.recipient_name LIKE ? OR u.name LIKE ? OR u.username LIKE ? OR EXISTS (SELECT 1 FROM order_items oi2 WHERE oi2.order_id = o.id AND oi2.item_name LIKE ?))';
+        $types .= 'sssss';
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+        $params[] = $like;
+    }
+
+    $whereSql = implode(' AND ', $where);
+
+    $sql = "SELECT
+                o.id, o.order_code, o.buyer_id, o.store_id, o.recipient_name, o.recipient_phone,
+                o.shipping_address, o.total_price, o.status, o.payment_deadline,
+                o.tracking_number, o.shipped_at, o.delivered_at, o.completed_at, o.notes, o.created_at,
+                u.name AS buyer_name, u.username AS buyer_username,
+                (SELECT COUNT(*) FROM order_items oi WHERE oi.order_id = o.id) AS item_count,
+                (SELECT oi.item_name FROM order_items oi WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_name,
+                (SELECT oi.price FROM order_items oi WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_price,
+                (SELECT it.main_photo FROM order_items oi INNER JOIN items it ON it.id = oi.item_id WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_photo,
+                (SELECT it.size FROM order_items oi INNER JOIN items it ON it.id = oi.item_id WHERE oi.order_id = o.id ORDER BY oi.id ASC LIMIT 1) AS first_item_size,
+                p.status AS payment_status
+            FROM " . ORDERS_TABLE . " o
+            INNER JOIN users u ON u.id = o.buyer_id
+            LEFT JOIN payments p ON p.id = (
+                SELECT p2.id FROM payments p2 WHERE p2.order_id = o.id ORDER BY p2.id DESC LIMIT 1
+            )
+            WHERE {$whereSql}
+            ORDER BY FIELD(o.status, 'processing', 'awaiting_payment', 'shipped', 'delivered', 'disputed', 'completed', 'cancelled'), o.created_at DESC, o.id DESC";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, $types, ...$params);
+    mysqli_stmt_execute($stmt);
+    $res = mysqli_stmt_get_result($stmt);
+    $rows = $res ? mysqli_fetch_all($res, MYSQLI_ASSOC) : [];
+    mysqli_stmt_close($stmt);
+
+    return $rows;
+}
+
+/**
+ * Penjual memproses pengiriman pesanan (status processing -> shipped) dengan menginput nomor resi.
+ */
+function shipOrderBySeller(int $orderId, int $storeId, string $trackingNumber): array {
+    global $conn;
+
+    $resi = trim($trackingNumber);
+    if ($orderId <= 0 || $storeId <= 0) {
+        return ['ok' => false, 'message' => 'Data pesanan tidak valid.'];
+    }
+    if ($resi === '' || mb_strlen($resi, 'UTF-8') > 50) {
+        return ['ok' => false, 'message' => 'Nomor resi wajib diisi (maksimal 50 karakter).'];
+    }
+
+    mysqli_begin_transaction($conn);
+    try {
+        $stmtOrd = mysqli_prepare(
+            $conn,
+            'SELECT id, order_code, status FROM ' . ORDERS_TABLE . ' WHERE id = ? AND store_id = ? FOR UPDATE'
+        );
+        mysqli_stmt_bind_param($stmtOrd, 'ii', $orderId, $storeId);
+        mysqli_stmt_execute($stmtOrd);
+        $res = mysqli_stmt_get_result($stmtOrd);
+        $order = $res ? mysqli_fetch_assoc($res) : null;
+        mysqli_stmt_close($stmtOrd);
+
+        if (!$order) {
+            throw new RuntimeException('Pesanan tidak ditemukan untuk toko Anda.');
+        }
+
+        $status = (string) ($order['status'] ?? '');
+        if (!in_array($status, ['processing', 'shipped'], true)) {
+            throw new RuntimeException('Hanya pesanan berstatus Diproses / Siap Kirim yang dapat diinput resinya.');
+        }
+
+        if ($status === 'processing') {
+            $stmtUpd = mysqli_prepare(
+                $conn,
+                "UPDATE " . ORDERS_TABLE . "
+                 SET status = 'shipped', tracking_number = ?, shipped_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND store_id = ?"
+            );
+            $msg = 'Pesanan ' . $order['order_code'] . ' berhasil dikirim dengan resi ' . $resi . '.';
+        } else {
+            $stmtUpd = mysqli_prepare(
+                $conn,
+                "UPDATE " . ORDERS_TABLE . "
+                 SET tracking_number = ?, updated_at = CURRENT_TIMESTAMP
+                 WHERE id = ? AND store_id = ?"
+            );
+            $msg = 'Nomor resi pesanan ' . $order['order_code'] . ' berhasil diperbarui menjadi ' . $resi . '.';
+        }
+
+        mysqli_stmt_bind_param($stmtUpd, 'sii', $resi, $orderId, $storeId);
+        if (!mysqli_stmt_execute($stmtUpd)) {
+            mysqli_stmt_close($stmtUpd);
+            throw new RuntimeException('Gagal menyimpan nomor resi pengiriman.');
+        }
+        mysqli_stmt_close($stmtUpd);
+
+        mysqli_commit($conn);
+        return ['ok' => true, 'message' => $msg];
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
+}
+
+/**
+ * Penjual membatalkan pesanan yang masih awaiting_payment (belum terverifikasi Admin).
+ */
+function cancelOrderBySeller(int $orderId, int $storeId, string $reason = ''): array {
+    global $conn;
+
+    if ($orderId <= 0 || $storeId <= 0) {
+        return ['ok' => false, 'message' => 'Data pesanan tidak valid.'];
+    }
+
+    mysqli_begin_transaction($conn);
+    try {
+        $stmtOrd = mysqli_prepare(
+            $conn,
+            'SELECT id, order_code, status FROM ' . ORDERS_TABLE . ' WHERE id = ? AND store_id = ? FOR UPDATE'
+        );
+        mysqli_stmt_bind_param($stmtOrd, 'ii', $orderId, $storeId);
+        mysqli_stmt_execute($stmtOrd);
+        $res = mysqli_stmt_get_result($stmtOrd);
+        $order = $res ? mysqli_fetch_assoc($res) : null;
+        mysqli_stmt_close($stmtOrd);
+
+        if (!$order) {
+            throw new RuntimeException('Pesanan tidak ditemukan untuk toko Anda.');
+        }
+        if (($order['status'] ?? '') !== 'awaiting_payment') {
+            throw new RuntimeException('Pesanan yang pembayarannya sudah diverifikasi tidak dapat dibatalkan langsung oleh penjual.');
+        }
+
+        $cancelReason = trim($reason) !== '' ? trim($reason) : 'Dibatalkan oleh penjual sebelum verifikasi pembayaran.';
+        $stmtUpd = mysqli_prepare(
+            $conn,
+            "UPDATE " . ORDERS_TABLE . "
+             SET status = 'cancelled', cancelled_by = 'seller', cancel_reason = ?, updated_at = CURRENT_TIMESTAMP
+             WHERE id = ? AND store_id = ?"
+        );
+        mysqli_stmt_bind_param($stmtUpd, 'sii', $cancelReason, $orderId, $storeId);
+        mysqli_stmt_execute($stmtUpd);
+        mysqli_stmt_close($stmtUpd);
+
+        $stmtRestore = mysqli_prepare(
+            $conn,
+            "UPDATE items i INNER JOIN order_items oi ON oi.item_id = i.id
+             SET i.status = 'available', i.updated_at = CURRENT_TIMESTAMP
+             WHERE oi.order_id = ? AND i.status = 'reserved'"
+        );
+        mysqli_stmt_bind_param($stmtRestore, 'i', $orderId);
+        mysqli_stmt_execute($stmtRestore);
+        mysqli_stmt_close($stmtRestore);
+
+        mysqli_commit($conn);
+        return ['ok' => true, 'message' => 'Pesanan ' . $order['order_code'] . ' berhasil dibatalkan.'];
+    } catch (Throwable $e) {
+        mysqli_rollback($conn);
+        return ['ok' => false, 'message' => $e->getMessage()];
+    }
+}
+
 

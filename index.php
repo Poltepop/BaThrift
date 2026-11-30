@@ -19,6 +19,8 @@ add('GET', '/logout', 'AuthController', 'logout');
 add('GET', '/', 'KatalogController', 'index', ['auth']);
 add('GET', '/katalog', 'KatalogController', 'index', ['auth']);
 add('GET', '/detail-barang/{id}', 'KatalogController', 'detail', ['auth']);
+add('GET', '/laporan-barang', 'KatalogController', 'laporanBarang', ['auth']);
+add('POST', '/laporan-barang/store', 'KatalogController', 'storeLaporanBarang', ['auth']);
 add('GET', '/keranjang', 'CartController', 'keranjangIndex', ['auth']);
 add('POST', '/keranjang/add', 'CartController', 'addToCart', ['auth']);
 add('POST', '/keranjang/remove', 'CartController', 'removeFromCart', ['auth']);
@@ -51,6 +53,10 @@ add('POST', '/barang-saya/update', 'TokoController', 'updateProduk', ['auth']);
 add('POST', '/barang-saya/delete', 'TokoController', 'deleteProduk', ['auth']);
 add('GET', '/tambah-produk', 'TokoController', 'tambahProduk', ['auth']);
 add('POST', '/tambah-produk', 'TokoController', 'storeProduk', ['auth']);
+add('GET', '/pesanan-masuk', 'TokoController', 'pesananMasuk', ['auth']);
+add('POST', '/pesanan-masuk/kirim', 'TokoController', 'kirimPesanan', ['auth']);
+add('POST', '/pesanan-masuk/batal', 'TokoController', 'batalPesananMasuk', ['auth']);
+add('GET', '/daftar-pembeli', 'TokoController', 'daftarPembeli', ['auth']);
 add('GET', '/toko/{slug}', 'TokoController', 'profilToko', ['auth']);
 
 // Admin
@@ -61,6 +67,9 @@ add('POST', '/admin/kategori/store', 'CategoryController', 'store', ['auth', 'ad
 add('POST', '/admin/kategori/update', 'CategoryController', 'update', ['auth', 'admin']);
 add('POST', '/admin/kategori/toggle', 'CategoryController', 'toggleStatus', ['auth', 'admin']);
 add('POST', '/admin/kategori/delete', 'CategoryController', 'delete', ['auth', 'admin']);
+add('GET', '/admin/pengguna', 'AdminUserController', 'index', ['auth', 'admin']);
+add('POST', '/admin/pengguna/suspend', 'AdminUserController', 'suspend', ['auth', 'admin']);
+add('POST', '/admin/pengguna/activate', 'AdminUserController', 'activate', ['auth', 'admin']);
 add('GET', '/admin/pesanan', 'AdminOrderController', 'index', ['auth', 'admin']);
 add('GET', '/admin/pesanan/export', 'AdminOrderController', 'exportCsv', ['auth', 'admin']);
 add('POST', '/admin/pesanan/verify-payment', 'AdminOrderController', 'verifyPayment', ['auth', 'admin']);

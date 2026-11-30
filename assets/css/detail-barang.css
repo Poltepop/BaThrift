@@ -1138,23 +1138,35 @@ button {
 .report-item-row {
     display: flex;
     justify-content: flex-end;
-    padding-top: 4px;
+    padding-top: 8px;
 }
 
 .link-report-item {
     font-family: var(--font-judul);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 800;
     text-transform: uppercase;
-    color: var(--warna-teks-redup);
-    display: flex;
+    color: var(--warna-error);
+    background-color: var(--warna-error-bg);
+    border: 2px solid var(--warna-border);
+    box-shadow: 2px 2px 0 var(--warna-border);
+    padding: 7px 14px;
+    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    text-decoration: underline;
+    gap: 6px;
+    text-decoration: none;
+    transition: transform 0.1s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.link-report-item .material-symbols-outlined {
+    font-size: 16px;
 }
 
 .link-report-item:hover {
-    color: var(--warna-error);
+    background-color: var(--warna-error);
+    color: #ffffff;
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--warna-border);
 }
 
 /* Sold State Buttons */
