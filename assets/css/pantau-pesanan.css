@@ -116,8 +116,100 @@
 /* Metrics */
 .po-metrics-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
     gap: 1rem;
+}
+
+.cat-metric-card {
+    background-color: var(--warna-kartu, #ffffff);
+    border: 3px solid #000000;
+    box-shadow: 4px 4px 0px #000000;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.cat-metric-body {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.cat-metric-label {
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #4d4633;
+    text-transform: uppercase;
+}
+
+.cat-metric-value-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 4px;
+    flex-wrap: wrap;
+}
+
+.cat-metric-value {
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 1.55rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: #1e1c12;
+}
+
+.cat-metric-unit {
+    font-family: var(--font-judul, 'Space Grotesk', sans-serif);
+    font-size: 12px;
+    font-weight: 700;
+    color: #4d4633;
+}
+
+.cat-metric-note {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-top: 6px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #4d4633;
+}
+
+.cat-metric-note.is-success {
+    color: #008a38;
+    font-weight: 700;
+}
+
+.cat-metric-note.is-danger {
+    color: #ba1a1a;
+    font-weight: 700;
+}
+
+.cat-metric-icon-box {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border: 3px solid #000000;
+    box-shadow: 2px 2px 0px #000000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000000;
+}
+
+.cat-metric-icon-box.tone-yellow { background-color: #ffd93d; }
+.cat-metric-icon-box.tone-pink { background-color: #ff6b9d; }
+.cat-metric-icon-box.tone-blue { background-color: #4d96ff; }
+.cat-metric-icon-box.tone-neutral { background-color: #e9e2d2; }
+.cat-metric-icon-box.tilt-cw { transform: rotate(3deg); }
+.cat-metric-icon-box.tilt-ccw { transform: rotate(-2deg); }
+
+.cat-metric-icon {
+    font-size: 26px;
 }
 
 /* Admin Bank Strip */
